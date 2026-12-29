@@ -115,12 +115,11 @@ export const emailSchema = z
 	.max(255, { message: 'El correo admite hasta 255 caracteres.' })
 	.refine(esEmail, { message: 'Ingresa un correo válido, como nombre@dominio.com.' });
 
+/** Libre: cualquier carácter, solo se limita el largo */
 export const passwordSchema = z
 	.string({ message: 'Ingresa una contraseña.' })
 	.min(8, { message: 'Usa al menos 8 caracteres.' })
-	.max(72, { message: 'Usa como máximo 72 caracteres.' })
-	.regex(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/, { message: 'Incluye al menos una letra.' })
-	.regex(/\d/, { message: 'Incluye al menos un número.' });
+	.max(72, { message: 'Usa como máximo 72 caracteres.' });
 
 export const slugSchema = z
 	.string({ message: 'Elige el enlace de la tarjeta.' })

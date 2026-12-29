@@ -20,12 +20,6 @@
 	import PanelLista from '../panelLista.svelte';
 	import TituloSeccion from '../tituloSeccion.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	const vitrina = $derived(editor.tarjeta.vitrina);
 	const items = editor.servicioVitrina<'items', VitrinaItemInput>('items');
@@ -85,7 +79,6 @@
 <EditorPanel
 	titulo="Vitrina"
 	descripcion="Tus servicios o productos con foto y precio. Cada uno lleva un botón para consultarte por WhatsApp."
-	{alVolver}
 >
 	<TituloSeccion clave="vitrina" />
 

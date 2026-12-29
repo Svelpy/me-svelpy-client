@@ -9,12 +9,6 @@
 	import PanelLista from '../panelLista.svelte';
 	import TituloSeccion from '../tituloSeccion.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	const servicio = editor.servicioLista<'ubicaciones', TarjetaUbicacionInput>('ubicaciones');
 
@@ -30,7 +24,6 @@
 <EditorPanel
 	titulo="Ubicaciones"
 	descripcion="Dónde atiendes y en qué horarios. Con las coordenadas, Google y las IAs te ubican en el mapa."
-	{alVolver}
 >
 	<TituloSeccion clave="ubicacion" />
 	<div class="mt-6">

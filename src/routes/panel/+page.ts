@@ -1,8 +1,10 @@
-import { cargarResumen } from '#lib/components/features/resumen/resumen.ts';
+import { redirect } from '@sveltejs/kit';
+import { getHomeRoute } from '#lib/utils/rbac.utils.ts';
+import { resolveStaticRoute } from '#lib/utils/resolveRoute.ts';
 import type { PageLoad } from './$types';
 
-// La promesa se entrega sin esperar: la página muestra el esqueleto mientras llega
-export const load: PageLoad = ({ depends }) => {
-	depends('app:resumen');
-	return { resumen: cargarResumen() };
+// /panel no tiene página propia: cada rol va a su inicio
+export const load: PageLoad = async ({ parent }) => {
+	const { role } = await parent();
+	redirect(307, resolveStaticRoute(getHomeRoute(role)));
 };

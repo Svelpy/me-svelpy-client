@@ -1,29 +1,39 @@
 <!--
-	Editor de una tarjeta: índice de partes y secciones, el formulario de la parte abierta y el espejo
-	(la tarjeta tal como la verá el cliente). Lo usan el user (su tarjeta) y los admins.
+	Editor de una tarjeta: barra lateral con las partes y secciones, el formulario de la parte abierta
+	y el espejo (la tarjeta tal como la verá el cliente). Lo usan el user (su tarjeta) y los admins.
 	La parte abierta va en `?seccion=` para poder compartirla y volver con el botón atrás.
-	Es un contenedor: con espacio muestra las tres columnas; en el celular, índice → formulario.
+	Es un contenedor: con espacio muestra las tres columnas; en el celular, una barra fija arriba abre
+	la barra lateral como cajón y el espejo como hoja, y el formulario ocupa toda la pantalla.
+
+	El user no tiene cabecera: su nombre y su enlace ya están en Perfil. Su estado, el botón de
+	publicar (solo con Free: explica que hace falta Pro) y su plan viven en la barra lateral.
+	Los admins conservan la cabecera con la cuenta dueña, sus acciones y los avisos de publicación.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
-	import { beforeNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { ResolvedPathname } from '$app/types';
 	import EnlacePublico from '../panel/enlacePublico.svelte';
-	import { AvisoPublicacion, EstadoPlan } from '../planes/index.ts';
-	import { AlertBox, Avatar, Button, Sheet } from '#lib/components/ui/index.ts';
-	import { diasParaVencer, vencePronto } from '#lib/config/planes.config.ts';
-	import { SECCIONES_ORDEN_POR_DEFECTO } from '#lib/config/seccionesTarjeta.config.ts';
-	import { DeviceMobileIcon } from '#lib/icons/outline/index.ts';
+	import EstadoPublicacion from '../panel/estadoPublicacion.svelte';
+	import { AvisoPublicacion, EstadoPlan, ResumenPlan } from '../planes/index.ts';
+	import { AlertBox, Avatar, Button, Drawer } from '#lib/components/ui/index.ts';
+	import { diasParaVencer, esPlanFree, vencePronto } from '#lib/config/planes.config.ts';
+	import {
+		SECCIONES_ORDEN_POR_DEFECTO,
+		SECCIONES_TARJETA
+	} from '#lib/config/seccionesTarjeta.config.ts';
+	import { ChevronDownIcon, DeviceMobileIcon, Menu2Icon } from '#lib/icons/outline/index.ts';
 	import type { TarjetaCompleta, UsuarioDetalle } from '#lib/interfaces/index.ts';
 	import { errorService } from '#lib/services/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { cn } from '#lib/utils/cn.ts';
-	import { formatVencimiento, textoDiasRestantes, urlActivarPro } from '#lib/utils/plan.ts';
+	import { formatVencimiento, textoDiasRestantes } from '#lib/utils/plan.ts';
 	import { rutaConQuery } from '#lib/utils/resolveRoute.ts';
 	import { nombreCompleto } from '#lib/utils/tarjeta.ts';
+	import BotonPublicarFree from './botonPublicarFree.svelte';
 	import {
 		EditorTarjeta,
 		PANELES_TARJETA,
@@ -42,6 +52,7 @@
 	import UbicacionPane from './panes/ubicacionPane.svelte';
 	import VitrinaPane from './panes/vitrinaPane.svelte';
 	import SeccionesNav from './seccionesNav.svelte';
+	import VistaPreviaMovil from './vistaPreviaMovil.svelte';
 
 	interface Props {
 		tarjeta: TarjetaCompleta;
@@ -81,15 +92,65 @@
 
 	const PANELES = new Set<string>([...PANELES_TARJETA, ...SECCIONES_ORDEN_POR_DEFECTO]);
 	const parametro = $derived(page.url.searchParams.get('seccion'));
-	const abierto = $derived(parametro && PANELES.has(parametro) ? (parametro as PanelEditor) : null);
-	const activo = $derived<PanelEditor>(abierto ?? 'perfil');
+	const activo = $derived<PanelEditor>(
+		parametro && PANELES.has(parametro) ? (parametro as PanelEditor) : 'perfil'
+	);
 
 	// La base ya viene resuelta: sumarle la sección sigue siendo una ruta resuelta de la app
 	const enlace = (panel: PanelEditor) => `${base}?seccion=${panel}` as ResolvedPathname;
-	const volver = () => goto(base);
+
+	const ETIQUETAS_PANEL: Record<(typeof PANELES_TARJETA)[number], string> = {
+		perfil: 'Perfil',
+		apariencia: 'Apariencia',
+		compartir: 'Compartir',
+		seo: 'SEO y GEO'
+	};
+	const etiquetaActiva = $derived(
+		activo in ETIQUETAS_PANEL
+			? ETIQUETAS_PANEL[activo as keyof typeof ETIQUETAS_PANEL]
+			: SECCIONES_TARJETA[activo as keyof typeof SECCIONES_TARJETA].etiqueta
+	);
 
 	let publicando = $state(false);
 	let verEspejo = $state(false);
+	let verIndice = $state(false);
+
+	// Elegir una parte en el cajón la abre y lo cierra
+	afterNavigate(() => (verIndice = false));
+
+	/**
+	 * Con Free el user ve "Publicar" (que explica que hace falta Pro); con un plan pago no hay botón
+	 * aquí: publica o pasa a borrador desde Compartir.
+	 */
+	const ofrecerPro = $derived(
+		modo === 'user' && esPlanFree(editor.cuenta) && !editor.tarjeta.is_public
+	);
+	/**
+	 * Trazado de cada carcasa. El user ocupa toda la página (su página no tiene padding): la barra
+	 * lateral va pegada al borde izquierdo, de alto completo bajo la barra superior del panel (h-16),
+	 * y cada columna pone su propio margen. El admin vive dentro del contenido de su carcasa (que ya
+	 * tiene padding) bajo su barra superior (h-14, que desde lg no existe: ahí manda su menú lateral).
+	 */
+	const trazado = $derived(
+		modo === 'user'
+			? {
+					barra: 'top-16 px-4 sm:px-6',
+					rejilla:
+						'@3xl:grid-cols-[15rem_minmax(0,1fr)] @5xl:grid-cols-[15rem_minmax(0,1fr)_20.5rem] @6xl:grid-cols-[17rem_minmax(0,1fr)_24rem]',
+					lateral: '@3xl:top-16 @3xl:h-[calc(100dvh-4rem)] px-3 py-6',
+					contenido: 'px-4 pt-6 pb-10 sm:px-6 @3xl:px-8 @3xl:pt-8 @6xl:px-12',
+					espejo: 'pt-8 pr-6 pb-10 @6xl:pr-8'
+				}
+			: {
+					barra: 'top-14 mt-6 lg:top-0',
+					rejilla:
+						'mt-6 gap-8 @3xl:mt-8 @3xl:grid-cols-[15rem_minmax(0,1fr)] @3xl:gap-10 @5xl:grid-cols-[15rem_minmax(0,1fr)_19rem] @6xl:grid-cols-[16rem_minmax(0,1fr)_22rem]',
+					lateral:
+						'pr-5 @3xl:top-18 @3xl:max-h-[calc(100dvh-5.5rem)] lg:@3xl:top-6 lg:@3xl:max-h-[calc(100dvh-3rem)]',
+					contenido: '',
+					espejo: ''
+				}
+	);
 
 	async function alternarPublicacion() {
 		publicando = true;
@@ -125,8 +186,8 @@
 </script>
 
 <!--
-	El naranja de la pantalla: publicar es lo que importa mientras es borrador. Si algo lo impide, el
-	aviso bajo el encabezado dice qué y cómo resolverlo.
+	Publicar o pasar a borrador de verdad: en la cabecera del admin y en Compartir. Si algo impide
+	publicar, el aviso (bajo la cabecera o en Compartir) dice qué y cómo resolverlo.
 -->
 {#snippet botonPublicar(size: 'sm' | 'md' = 'md')}
 	{#if editor.tarjeta.is_public}
@@ -146,115 +207,172 @@
 	{/if}
 {/snippet}
 
+<!-- Estado y publicar del user. `lateral`: en la barra lateral (con espacio, el estado se ve siempre) -->
+{#snippet estadoUser(lateral: boolean)}
+	{#if ofrecerPro}
+		{#if lateral}<EstadoPublicacion publicada={false} />{/if}
+		<BotonPublicarFree slug={editor.tarjeta.slug} fullWidth={lateral} />
+	{:else}
+		<EstadoPublicacion publicada={editor.tarjeta.is_public} />
+	{/if}
+{/snippet}
+
+{#snippet indice()}
+	<SeccionesNav {activo} {enlace} />
+{/snippet}
+
 <div class={cn('@container', className)}>
-	<header
-		class="flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-light-four/40 pb-6 dark:border-dark-one_d"
-	>
-		<Avatar src={editor.tarjeta.profile_url} nombre={nombreCompleto(editor.tarjeta)} size="lg" />
-		<!-- `basis-60`: en el celular las acciones bajan a su propia fila en vez de apretar el nombre -->
-		<div class="min-w-0 grow basis-60">
-			<h1
-				class="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-balance sm:text-[1.625rem]"
-			>
-				{nombreCompleto(editor.tarjeta)}
-			</h1>
-			<EnlacePublico
-				slug={editor.tarjeta.slug}
-				publicada={editor.tarjeta.is_public}
-				class="mt-1.5 -ml-1.5"
-			/>
-			<p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
-				<EstadoPlan cuenta={editor.cuenta} />
-				{#if modo === 'admin'}
+	{#if modo === 'admin'}
+		<header
+			class="flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-light-four/40 pb-6 dark:border-dark-one_d"
+		>
+			<Avatar src={editor.tarjeta.profile_url} nombre={nombreCompleto(editor.tarjeta)} size="lg" />
+			<!-- `basis-60`: en el celular las acciones bajan a su propia fila en vez de apretar el nombre -->
+			<div class="min-w-0 grow basis-60">
+				<h1
+					class="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-balance sm:text-[1.625rem]"
+				>
+					{nombreCompleto(editor.tarjeta)}
+				</h1>
+				<EnlacePublico
+					slug={editor.tarjeta.slug}
+					publicada={editor.tarjeta.is_public}
+					class="mt-1.5 -ml-1.5"
+				/>
+				<p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+					<EstadoPlan cuenta={editor.cuenta} />
 					<a
 						href={registrarPago}
 						class="rounded font-semibold underline decoration-light-four underline-offset-4 hover:decoration-light-two focus-visible:outline-2 focus-visible:outline-light-three dark:decoration-dark-four dark:hover:decoration-dark-two dark:focus-visible:outline-dark-three"
 					>
 						Registrar pago
 					</a>
-				{/if}
-			</p>
-			{#if encabezado}{@render encabezado()}{/if}
-		</div>
-		<div class="flex flex-wrap gap-2">
-			{#if acciones}{@render acciones()}{/if}
-			{@render botonPublicar()}
-		</div>
-	</header>
+				</p>
+				{#if encabezado}{@render encabezado()}{/if}
+			</div>
+			<div class="flex flex-wrap gap-2">
+				{#if acciones}{@render acciones()}{/if}
+				{@render botonPublicar()}
+			</div>
+		</header>
 
-	{#if !editor.tarjeta.is_public && editor.bloqueo}
-		<AvisoPublicacion
-			bloqueo={editor.bloqueo}
-			{modo}
-			cuenta={editor.cuenta}
-			slug={editor.tarjeta.slug}
-			class="mt-6"
-		/>
-	{:else if avisarVencimiento && diasRestantes !== null}
-		<AlertBox
-			variant="warning"
-			title={modo === 'user'
-				? `Tu plan ${editor.cuenta.plan.nombre} vence ${textoDiasRestantes(diasRestantes)}`
-				: `El plan ${editor.cuenta.plan.nombre} de esta cuenta vence ${textoDiasRestantes(diasRestantes)}`}
-			class="mt-6"
-		>
-			El {formatVencimiento(editor.cuenta.plan_vence_at)}
-			{modo === 'user' ? 'tu tarjeta' : 'la tarjeta'} vuelve a borrador y deja de verse hasta que
-			{modo === 'user' ? 'lo renueves' : 'se renueve'}.
-			{#snippet accion()}
-				{#if modo === 'user'}
-					<Button
-						variant="secondary"
-						size="sm"
-						href={urlActivarPro(editor.tarjeta.slug, true)}
-						target="_blank"
-						rel="external noopener noreferrer"
-					>
-						Renovar por WhatsApp
-					</Button>
-				{:else}
+		{#if !editor.tarjeta.is_public && editor.bloqueo}
+			<AvisoPublicacion
+				bloqueo={editor.bloqueo}
+				{modo}
+				cuenta={editor.cuenta}
+				slug={editor.tarjeta.slug}
+				class="mt-6"
+			/>
+		{:else if avisarVencimiento && diasRestantes !== null}
+			<AlertBox
+				variant="warning"
+				title="El plan {editor.cuenta.plan.nombre} de esta cuenta vence {textoDiasRestantes(
+					diasRestantes
+				)}"
+				class="mt-6"
+			>
+				El {formatVencimiento(editor.cuenta.plan_vence_at)} la tarjeta vuelve a borrador y deja de verse
+				hasta que se renueve.
+				{#snippet accion()}
 					<Button variant="secondary" size="sm" href={registrarPago}>Registrar pago</Button>
-				{/if}
-			{/snippet}
-		</AlertBox>
+				{/snippet}
+			</AlertBox>
+		{/if}
+	{:else}
+		<!-- El nombre ya se ve en Perfil y en el espejo: aquí solo titula la página -->
+		<h1 class="sr-only">{nombreCompleto(editor.tarjeta)}</h1>
 	{/if}
 
+	<!--
+		Celular: barra fija con la parte abierta (abre el índice), el estado o publicar y la vista
+		previa.
+	-->
 	<div
-		class="mt-8 grid gap-8 @3xl:grid-cols-[14rem_minmax(0,1fr)] @3xl:gap-10 @5xl:grid-cols-[14rem_minmax(0,1fr)_19rem] @6xl:grid-cols-[16rem_minmax(0,1fr)_22rem]"
+		class={[
+			'sticky z-20 flex items-center gap-2 border-b border-light-four/40 bg-light-one/95 py-2 backdrop-blur @3xl:hidden dark:border-dark-one_d dark:bg-dark-one/95',
+			trazado.barra
+		]}
 	>
-		<div class={abierto ? 'hidden @3xl:block' : ''}>
-			<div class="@3xl:sticky @3xl:top-24">
-				<SeccionesNav {activo} predeterminado={!abierto} {enlace} />
+		<button
+			type="button"
+			aria-haspopup="dialog"
+			aria-expanded={verIndice}
+			onclick={() => (verIndice = true)}
+			class="-ml-2 inline-flex h-10 min-w-0 items-center gap-2 rounded-xl px-2 text-[0.9375rem] font-semibold transition-colors hover:bg-light-one_d focus-visible:outline-2 focus-visible:outline-light-three active:bg-light-one_d dark:hover:bg-dark-one_d dark:focus-visible:outline-dark-three dark:active:bg-dark-one_d"
+		>
+			<Menu2Icon class="size-5 shrink-0" />
+			<span class="truncate">{etiquetaActiva}</span>
+			<ChevronDownIcon class="size-4 shrink-0 text-light-two_d dark:text-dark-two_d" />
+			<span class="sr-only">: ver las partes de la tarjeta</span>
+		</button>
+		<div class="ml-auto flex shrink-0 items-center gap-1.5">
+			{#if modo === 'user'}{@render estadoUser(false)}{/if}
+			<Button
+				variant="ghost"
+				size="sm"
+				aria-label={modo === 'user' ? 'Ver mi tarjeta' : 'Ver la tarjeta'}
+				title="Vista previa"
+				onclick={() => (verEspejo = true)}
+				class="@5xl:hidden"
+			>
+				{#snippet leftIcon()}<DeviceMobileIcon class="size-5" />{/snippet}
+			</Button>
+		</div>
+	</div>
+
+	<div class={['grid', trazado.rejilla]}>
+		<!-- Con espacio: la barra lateral, fija mientras se desplaza el formulario -->
+		<aside
+			aria-label="Partes de la tarjeta"
+			class={[
+				'hidden flex-col self-start overflow-y-auto overscroll-contain border-r border-light-four/40 @3xl:sticky @3xl:flex dark:border-dark-one_d',
+				trazado.lateral
+			]}
+		>
+			{#if modo === 'user'}
+				<div
+					class="mb-5 flex shrink-0 flex-col items-start gap-3 border-b border-light-four/40 pb-5 dark:border-dark-one_d"
+				>
+					{@render estadoUser(true)}
+				</div>
+			{/if}
+			{@render indice()}
+			{#if modo === 'user'}
+				<ResumenPlan cuenta={editor.cuenta} slug={editor.tarjeta.slug} class="mt-7 mb-1 shrink-0" />
+			{/if}
+		</aside>
+
+		<div class={['min-w-0', trazado.contenido]}>
+			<!-- En pantallas anchas el formulario no se estira: queda centrado entre sus vecinos -->
+			<div class="mx-auto max-w-[60rem]">
+				{#key activo}
+					{#if activo === 'perfil'}
+						<PerfilPane />
+					{:else if activo === 'apariencia'}
+						<AparienciaPane />
+					{:else if activo === 'compartir'}
+						<CompartirPane publicar={botonPublicar} />
+					{:else if activo === 'seo'}
+						<SeoPane />
+					{:else if activo === 'acerca'}
+						<AcercaPane />
+					{:else if activo === 'contacto'}
+						<ContactoPane />
+					{:else if activo === 'vitrina'}
+						<VitrinaPane />
+					{:else if activo === 'ubicacion'}
+						<UbicacionPane />
+					{:else if activo === 'redes'}
+						<RedesPane />
+					{:else}
+						<FormacionPanes tipo={activo} />
+					{/if}
+				{/key}
 			</div>
 		</div>
 
-		<div class={abierto ? 'min-w-0' : 'hidden min-w-0 @3xl:block'}>
-			{#key activo}
-				{#if activo === 'perfil'}
-					<PerfilPane alVolver={volver} />
-				{:else if activo === 'apariencia'}
-					<AparienciaPane alVolver={volver} />
-				{:else if activo === 'compartir'}
-					<CompartirPane alVolver={volver} publicar={botonPublicar} />
-				{:else if activo === 'seo'}
-					<SeoPane alVolver={volver} />
-				{:else if activo === 'acerca'}
-					<AcercaPane alVolver={volver} />
-				{:else if activo === 'contacto'}
-					<ContactoPane alVolver={volver} />
-				{:else if activo === 'vitrina'}
-					<VitrinaPane alVolver={volver} />
-				{:else if activo === 'ubicacion'}
-					<UbicacionPane alVolver={volver} />
-				{:else if activo === 'redes'}
-					<RedesPane alVolver={volver} />
-				{:else}
-					<FormacionPanes tipo={activo} alVolver={volver} />
-				{/if}
-			{/key}
-		</div>
-
-		<div class="hidden @5xl:block">
+		<div class={['hidden @5xl:block', trazado.espejo]}>
 			<div class="sticky top-24 h-[calc(100dvh-8rem)] max-h-[56rem] min-h-[34rem]">
 				<EspejoTelefono
 					tarjeta={editor.vistaPrevia}
@@ -264,37 +382,24 @@
 			</div>
 		</div>
 	</div>
-	<!-- Deja libre lo último de la página bajo el botón flotante -->
-	<div class="h-20 @5xl:hidden" aria-hidden="true"></div>
 
-	<!-- Sin espacio para el espejo: un botón lo abre en una hoja -->
-	<button
-		type="button"
-		onclick={() => (verEspejo = true)}
-		class={[
-			'fixed right-5 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-light-three px-5 text-sm font-semibold text-light-one shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-three @5xl:hidden dark:bg-dark-three dark:text-dark-one dark:focus-visible:outline-dark-three',
-			abierto ? 'bottom-24' : 'bottom-5'
-		]}
+	<!-- Celular: la barra lateral como cajón -->
+	<Drawer
+		open={verIndice}
+		title={modo === 'user' ? 'Editar mi tarjeta' : 'Editar la tarjeta'}
+		onClose={() => (verIndice = false)}
 	>
-		<DeviceMobileIcon class="size-5" />
-		{modo === 'user' ? 'Ver mi tarjeta' : 'Ver la tarjeta'}
-	</button>
-	<Sheet
+		{@render indice()}
+		{#snippet footer()}
+			{#if modo === 'user'}<ResumenPlan cuenta={editor.cuenta} slug={editor.tarjeta.slug} />{/if}
+		{/snippet}
+	</Drawer>
+
+	<!-- Sin espacio para el espejo: la vista previa ocupa toda la pantalla -->
+	<VistaPreviaMovil
 		open={verEspejo}
-		title="Vista previa de la tarjeta"
-		hideTitle
 		onClose={() => (verEspejo = false)}
-		size="md"
-	>
-		<!-- Solo mientras está abierta: si no, la página carga dos tarjetas completas -->
-		{#if verEspejo}
-			<div class="h-[72dvh]">
-				<EspejoTelefono
-					tarjeta={editor.vistaPrevia}
-					sinGuardar={editor.sinGuardar}
-					class="h-full"
-				/>
-			</div>
-		{/if}
-	</Sheet>
+		tarjeta={editor.vistaPrevia}
+		sinGuardar={editor.sinGuardar}
+	/>
 </div>

@@ -15,12 +15,6 @@
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
 	import RubroCombobox from '../rubroCombobox.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	const inicial = untrack(() => editor.tarjeta);
 
@@ -83,7 +77,6 @@
 <EditorPanel
 	titulo="Perfil"
 	descripcion="Cómo te presentas: tu nombre, a qué te dedicas y tus imágenes."
-	{alVolver}
 >
 	<form id="form-perfil" onsubmit={enviar} novalidate class="space-y-6">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}

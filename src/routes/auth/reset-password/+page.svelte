@@ -85,7 +85,7 @@
 				type={mostrar ? 'text' : 'password'}
 				autocomplete="new-password"
 				icon={LockIcon}
-				hint="Al menos 8 caracteres, con una letra y un número."
+				hint="Al menos 8 caracteres."
 				bind:value={nueva}
 				error={errores.new_password}
 				disabled={enviando}

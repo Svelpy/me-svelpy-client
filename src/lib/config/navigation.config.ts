@@ -1,7 +1,7 @@
 import { resolveStaticRoute } from '#lib/utils/resolveRoute.ts';
 import {
-	HomeDotIcon,
 	IdIcon,
+	SettingsIcon,
 	TicketIcon,
 	UserIcon,
 	UsersIcon,
@@ -24,7 +24,6 @@ export const PANEL_NAVIGATION: NavSection[] = [
 		id: 'general',
 		label: 'General',
 		items: [
-			navItem({ id: 'inicio', label: 'Inicio', route: '/panel', icon: HomeDotIcon, exact: true }),
 			navItem({ id: 'tarjetas', label: 'Tarjetas', route: '/panel/tarjetas', icon: IdIcon }),
 			navItem({ id: 'usuarios', label: 'Usuarios', route: '/panel/usuarios', icon: UsersIcon })
 		]
@@ -35,6 +34,13 @@ export const PANEL_NAVIGATION: NavSection[] = [
 		items: [
 			navItem({ id: 'pagos', label: 'Pagos', route: '/panel/pagos', icon: WalletIcon }),
 			navItem({ id: 'planes', label: 'Planes', route: '/panel/planes', icon: TicketIcon })
+		]
+	},
+	{
+		id: 'sistema',
+		label: 'Sistema',
+		items: [
+			navItem({ id: 'ajustes', label: 'Ajustes', route: '/panel/ajustes', icon: SettingsIcon })
 		]
 	},
 	{

@@ -61,12 +61,12 @@ test.describe('Registro propio', () => {
 
 		// Free y sin verificar: el editor dice qué falta para publicar
 		await expect(page.getByText(/Verifica tu correo para poder publicar/)).toBeVisible();
-		await expect(page.getByText('Publicar es parte del plan Pro')).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Activar Pro' })).toHaveAttribute(
+		await expect(page.getByRole('link', { name: 'Activar Pro', exact: true })).toHaveAttribute(
 			'href',
 			/^https:\/\/wa\.me\//
 		);
-		await expect(page.getByRole('button', { name: 'Publicar tarjeta' })).toBeDisabled();
+		await page.getByRole('button', { name: 'Publicar tarjeta' }).click();
+		await expect(page.getByText('Publicar es parte del plan Pro')).toBeVisible();
 	});
 
 	test('un enlace tomado no deja seguir y ofrece otro libre con un clic', async ({ page }) => {

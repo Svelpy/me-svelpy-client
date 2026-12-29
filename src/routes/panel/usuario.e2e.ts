@@ -149,7 +149,13 @@ test.describe('Panel del user', () => {
 		expect(secciones.filter((s) => !s.is_visible)).toHaveLength(2);
 	});
 
-	test('pasa su tarjeta a borrador y la vuelve a publicar', async ({ page }) => {
+	test('con Pro no ve publicar en la barra: lo decide desde Compartir', async ({ page }) => {
+		const lateral = page.getByRole('complementary', { name: 'Partes de la tarjeta' });
+		await expect(lateral.getByText('Publicada', { exact: true })).toBeVisible();
+		await expect(lateral.getByText('Plan Pro', { exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Publicar tarjeta' })).toHaveCount(0);
+
+		await lateral.getByRole('link', { name: 'Compartir' }).click();
 		await page.getByRole('button', { name: 'Pasar a borrador' }).click();
 		await expect(aviso(page, 'La tarjeta pasó a borrador')).toBeVisible();
 		await page.getByRole('button', { name: 'Publicar tarjeta' }).click();
@@ -161,8 +167,8 @@ test.describe('Panel del user', () => {
 	test('cambia su contraseña sin cerrar la sesión', async ({ page }) => {
 		await page.goto('/panel/cuenta');
 		await page.getByLabel(/^Contraseña actual/).fill('Equivocada1');
-		await page.getByLabel(/^Contraseña nueva/).fill('Nueva5678');
-		await page.getByLabel(/^Repite la contraseña nueva/).fill('Nueva5678');
+		await page.getByLabel(/^Contraseña nueva/).fill('solamenteletras');
+		await page.getByLabel(/^Repite la contraseña nueva/).fill('solamenteletras');
 		await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
 		await expect(page.getByText('La contraseña actual no es correcta.')).toBeVisible();
 
@@ -172,17 +178,34 @@ test.describe('Panel del user', () => {
 		await expect(page).toHaveURL(/\/panel\/cuenta$/);
 		expect(api.llamadasA('POST', '/auth/change-password').at(-1)!.cuerpo).toEqual({
 			current_password: CUENTAS.ana.password,
-			new_password: 'Nueva5678'
+			new_password: 'solamenteletras'
 		});
 	});
 });
 
 test.describe('User sin verificar y Free', () => {
-	test('el aviso pide verificar el correo y publicar queda bloqueado', async ({ page }) => {
+	test('el aviso pide verificar el correo y publicar explica que hace falta Pro', async ({
+		page
+	}) => {
 		const api = await apiFalsa(page);
 		await iniciarSesion(page, CUENTAS.nuevo);
 		await expect(page.getByText(/Verifica tu correo para poder publicar/)).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Publicar tarjeta' })).toBeDisabled();
+		await expect(page.getByText('Plan Free', { exact: true })).toBeVisible();
+
+		const publicar = page.getByRole('button', { name: 'Publicar tarjeta' });
+		await publicar.click();
+		await expect(publicar).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.getByText('Publicar es parte del plan Pro')).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Activar Pro por WhatsApp' })).toHaveAttribute(
+			'href',
+			/^https:\/\/wa\.me\//
+		);
+		await page.keyboard.press('Escape');
+		await expect(page.getByText('Publicar es parte del plan Pro')).toHaveCount(0);
+		await expect(publicar).toBeFocused();
+		expect(
+			api.llamadasA('POST', `/tarjetas/${api.porEmail(CUENTAS.nuevo.email)!.tarjeta!.id}/publicar`)
+		).toHaveLength(0);
 
 		await page.getByRole('button', { name: 'Reenviar enlace' }).first().click();
 		await expect(aviso(page, `Enlace enviado a ${CUENTAS.nuevo.email}`)).toBeVisible();
@@ -220,5 +243,49 @@ test.describe('User sin tarjeta', () => {
 		const [creada] = api.llamadasA('POST', '/tarjetas/');
 		expect(creada.cuerpo).toMatchObject({ slug: 'sofia-arce', nombres: 'Sofía' });
 		expect(creada.cuerpo).not.toHaveProperty('user_id');
+	});
+});
+
+test.describe('Editor en el celular', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('abre la barra lateral como cajón, elige una sección y ve la vista previa', async ({
+		page
+	}) => {
+		await apiFalsa(page);
+		await iniciarSesion(page, CUENTAS.nuevo);
+		// Sin ?seccion= abre directo el perfil: no hay un índice de por medio
+		await expect(page.getByRole('heading', { level: 2, name: 'Perfil' })).toBeVisible();
+		await expect(page.getByRole('complementary', { name: 'Partes de la tarjeta' })).toBeHidden();
+
+		await page.getByRole('button', { name: /^Perfil/ }).click();
+		const cajon = page.getByRole('dialog', { name: 'Editar mi tarjeta' });
+		await expect(cajon.getByRole('link', { name: 'Activar Pro', exact: true })).toBeVisible();
+		await cajon.getByRole('link', { name: 'Contacto' }).click();
+
+		await expect(page).toHaveURL(/\?seccion=contacto$/);
+		await expect(cajon).toBeHidden();
+		await expect(page.getByRole('heading', { level: 2, name: 'Contacto' })).toBeVisible();
+		await expect(page.getByRole('button', { name: /^Contacto/ })).toBeVisible();
+
+		// Publicar sigue a mano en la barra: con Free explica que hace falta Pro
+		await page.getByRole('button', { name: 'Publicar tarjeta' }).click();
+		await expect(page.getByText('Publicar es parte del plan Pro')).toBeInViewport();
+
+		// La vista previa ocupa toda la pantalla y solo se desplaza la tarjeta
+		await page.keyboard.press('Escape');
+		await page.getByRole('button', { name: 'Ver mi tarjeta' }).click();
+		const vista = page.getByRole('dialog', { name: 'Vista previa' });
+		await expect(vista.locator('[data-espejo]')).toBeVisible();
+		await expect(vista.getByText('me.svelpy.com/nuevo-perfil')).toBeVisible();
+		// Al terminar de entrar ocupa toda la pantalla
+		await expect(async () => {
+			const caja = (await vista.boundingBox())!;
+			expect([caja.x, caja.y, caja.width, caja.height].map(Math.round)).toEqual([0, 0, 390, 844]);
+		}).toPass();
+		const desborda = await vista.evaluate((d) => d.scrollHeight > d.clientHeight);
+		expect(desborda).toBe(false);
+		await vista.getByRole('button', { name: 'Cerrar la vista previa' }).click();
+		await expect(vista).toBeHidden();
 	});
 });

@@ -192,15 +192,20 @@ test.describe('Pagos y planes', () => {
 	});
 });
 
-test.describe('Inicio de los admins', () => {
-	test('muestra los totales de la API y corre el mantenimiento a pedido', async ({ page }) => {
+test.describe('Ajustes', () => {
+	test('corre el mantenimiento a pedido desde el menú', async ({ page }) => {
 		const api = await apiFalsa(page);
 		await iniciarSesion(page, CUENTAS.admin);
-		await expect(page.getByText('tarjeta publicada', { exact: true })).toBeVisible();
-		await expect(page.getByText('borrador', { exact: true })).toBeVisible();
+		await page.getByRole('link', { name: 'Ajustes' }).click();
+		await expect(page).toHaveURL(/\/panel\/ajustes$/);
+		await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
 
 		await page.getByRole('button', { name: 'Limpiar imágenes' }).click();
 		await expect(aviso(page, 'Se borraron 2 imágenes sin usar')).toBeVisible();
 		expect(api.llamadasA('POST', '/imagenes/limpiar-huerfanas')).toHaveLength(1);
+
+		await page.getByRole('button', { name: 'Despublicar vencidas' }).click();
+		await expect(aviso(page, 'No había tarjetas con el plan vencido')).toBeVisible();
+		expect(api.llamadasA('POST', '/tarjetas/despublicar-vencidas')).toHaveLength(1);
 	});
 });

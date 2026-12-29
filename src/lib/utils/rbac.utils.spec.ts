@@ -24,6 +24,7 @@ const RUTAS_ADMIN = [
 	'/panel/pagos',
 	'/panel/pagos/nuevo',
 	'/panel/planes',
+	'/panel/ajustes',
 	'/panel/cuenta'
 ];
 
@@ -167,7 +168,7 @@ describe('filterNavigation', () => {
 	});
 
 	it.each([Role.SUPERADMIN, Role.ADMIN])('%s ve la administración y su cuenta', (role) => {
-		expect(ids(role)).toEqual(['inicio', 'tarjetas', 'usuarios', 'pagos', 'planes', 'cuenta']);
+		expect(ids(role)).toEqual(['tarjetas', 'usuarios', 'pagos', 'planes', 'ajustes', 'cuenta']);
 	});
 
 	it('sin rol no hay menú', () => {

@@ -11,12 +11,6 @@
 	import PanelLista from '../panelLista.svelte';
 	import TituloSeccion from '../tituloSeccion.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	const servicio = editor.servicioLista<'redes', TarjetaSocialInput>('redes');
 </script>
@@ -24,7 +18,6 @@
 <EditorPanel
 	titulo="Redes"
 	descripcion="Tus perfiles y tus enlaces para agendar. Calendly y Doctoralia activan el botón «Agendar cita»."
-	{alVolver}
 >
 	<TituloSeccion clave="redes" />
 	<div class="mt-6">

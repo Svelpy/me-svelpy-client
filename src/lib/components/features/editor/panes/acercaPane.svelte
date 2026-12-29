@@ -9,12 +9,6 @@
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
 	import TituloSeccion from '../tituloSeccion.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	let texto = $state(untrack(() => editor.tarjeta.acerca_de_mi ?? ''));
 	const estado = new EstadoFormulario();
@@ -40,7 +34,6 @@
 <EditorPanel
 	titulo="Acerca de mí"
 	descripcion="Quién eres y cómo trabajas. Escríbelo como se lo contarías a un cliente."
-	{alVolver}
 >
 	<TituloSeccion clave="acerca" />
 	<form id="form-acerca" onsubmit={enviar} novalidate class="mt-6 space-y-4">

@@ -42,7 +42,7 @@
 	<header
 		class="sticky top-0 z-30 border-b border-light-four/40 bg-light-one/90 backdrop-blur-md dark:border-dark-one_d dark:bg-dark-one/90"
 	>
-		<div class="mx-auto flex h-16 max-w-[100rem] items-center gap-2 px-4 sm:px-6">
+		<div class="flex h-16 items-center gap-2 px-4 sm:px-6">
 			<a
 				href={inicio}
 				class="flex shrink-0 items-center rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-light-three dark:focus-visible:outline-dark-three"

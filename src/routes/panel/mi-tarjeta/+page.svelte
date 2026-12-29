@@ -45,39 +45,42 @@
 </script>
 
 <MainLayout title="Mi tarjeta | Panel ME" noIndex>
-	<div class="mx-auto w-full max-w-[100rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-		{#if error}
-			<AlertBox variant="error" title="No se pudo cargar tu tarjeta">
-				{error}
-				{#snippet accion()}
-					<Button size="sm" variant="secondary" loading={cargando} onclick={cargar}>
-						Reintentar
-					</Button>
-				{/snippet}
-			</AlertBox>
-		{:else if $miTarjetaStore.estado === 'lista' && $miTarjetaStore.tarjeta && $currentUserStore}
-			{#key $miTarjetaStore.tarjeta.id}
-				<EditorTarjeta
-					tarjeta={$miTarjetaStore.tarjeta}
-					cuenta={$currentUserStore.user}
-					modo="user"
-					base={resolve('/panel/mi-tarjeta')}
-					onActualizada={sincronizar}
-				/>
-			{/key}
-		{:else if $miTarjetaStore.estado === 'sin-tarjeta'}
-			<div class="mx-auto max-w-2xl py-6">
-				<h1 class="font-display text-[1.875rem] leading-tight font-semibold tracking-[-0.01em]">
-					Creemos tu tarjeta
-				</h1>
-				<p class="mt-2 text-light-two_d dark:text-dark-two_d">
-					Con tu nombre y tu rubro dejamos lista una primera versión, en borrador. Después completas
-					el resto y la publicas.
-				</p>
-				<div class="mt-8"><CrearTarjetaForm modo="user" onCreada={creada} /></div>
-			</div>
-		{:else}
-			<EditorSkeleton />
-		{/if}
-	</div>
+	{#if $miTarjetaStore.estado === 'lista' && $miTarjetaStore.tarjeta && $currentUserStore && !error}
+		<!-- El editor ocupa toda la página: su barra lateral va pegada al borde y pone sus márgenes -->
+		{#key $miTarjetaStore.tarjeta.id}
+			<EditorTarjeta
+				tarjeta={$miTarjetaStore.tarjeta}
+				cuenta={$currentUserStore.user}
+				modo="user"
+				base={resolve('/panel/mi-tarjeta')}
+				onActualizada={sincronizar}
+			/>
+		{/key}
+	{:else}
+		<div class="mx-auto w-full max-w-[100rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+			{#if error}
+				<AlertBox variant="error" title="No se pudo cargar tu tarjeta">
+					{error}
+					{#snippet accion()}
+						<Button size="sm" variant="secondary" loading={cargando} onclick={cargar}>
+							Reintentar
+						</Button>
+					{/snippet}
+				</AlertBox>
+			{:else if $miTarjetaStore.estado === 'sin-tarjeta'}
+				<div class="mx-auto max-w-2xl py-6">
+					<h1 class="font-display text-[1.875rem] leading-tight font-semibold tracking-[-0.01em]">
+						Creemos tu tarjeta
+					</h1>
+					<p class="mt-2 text-light-two_d dark:text-dark-two_d">
+						Con tu nombre y tu rubro dejamos lista una primera versión, en borrador. Después
+						completas el resto y la publicas.
+					</p>
+					<div class="mt-8"><CrearTarjetaForm modo="user" onCreada={creada} /></div>
+				</div>
+			{:else}
+				<EditorSkeleton />
+			{/if}
+		</div>
+	{/if}
 </MainLayout>

@@ -245,7 +245,7 @@
 					type="password"
 					autocomplete="new-password"
 					required
-					hint="Al menos 8 caracteres, con letras y números."
+					hint="Al menos 8 caracteres."
 					bind:value={nueva}
 					error={estado.errores.new_password}
 				/>

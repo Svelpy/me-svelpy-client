@@ -28,9 +28,9 @@ export interface RoleAccess {
 	excludedRoutes?: readonly RouteId[];
 }
 
-/** El panel de administración completo, sin "Mi tarjeta" */
+/** El panel de administración completo, sin "Mi tarjeta". Entran al directorio de tarjetas */
 const PANEL_ADMIN: RoleAccess = {
-	home: '/panel',
+	home: '/panel/tarjetas',
 	routes: ['/panel'],
 	excludedRoutes: ['/panel/mi-tarjeta']
 };

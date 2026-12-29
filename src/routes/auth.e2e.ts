@@ -18,11 +18,15 @@ test.describe('Inicio de sesión', () => {
 		expect(api.llamadasA('GET', /^\/tarjetas\//)).toHaveLength(0);
 	});
 
-	test('admin y superadmin entran al inicio del panel', async ({ page }) => {
+	test('admin y superadmin entran al directorio de tarjetas', async ({ page }) => {
 		await apiFalsa(page);
 		await iniciarSesion(page, CUENTAS.admin);
-		await expect(page).toHaveURL(/\/panel$/);
-		await expect(page.getByRole('heading', { level: 1, name: 'Inicio' })).toBeVisible();
+		await expect(page).toHaveURL(/\/panel\/tarjetas$/);
+		await expect(page.getByRole('heading', { level: 1, name: 'Tarjetas' })).toBeVisible();
+
+		// /panel ya no tiene página: lleva al inicio del rol
+		await page.goto('/panel');
+		await expect(page).toHaveURL(/\/panel\/tarjetas$/);
 	});
 
 	test('con una contraseña incorrecta avisa y no entra', async ({ page }) => {
@@ -83,7 +87,7 @@ test.describe('Acceso a las páginas del panel', () => {
 		await apiFalsa(page);
 		await iniciarSesion(page, CUENTAS.superadmin);
 		await page.goto('/auth/sign-in');
-		await expect(page).toHaveURL(/\/panel$/);
+		await expect(page).toHaveURL(/\/panel\/tarjetas$/);
 	});
 
 	test('la sesión sigue al recargar y se cierra desde el menú de la cuenta', async ({ page }) => {
@@ -107,7 +111,7 @@ test.describe('Contraseña olvidada', () => {
 		const api = await apiFalsa(page);
 		await page.goto('/auth/sign-in');
 		await page.getByLabel('Correo').fill('quien@me.test');
-		await page.getByRole('link', { name: 'Te enviamos un enlace' }).click();
+		await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
 
 		await expect(
 			page.getByRole('heading', { level: 1, name: 'Recupera tu contraseña' })

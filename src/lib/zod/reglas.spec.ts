@@ -53,10 +53,12 @@ describe('precios', () => {
 });
 
 describe('contraseñas', () => {
-	it('piden 8 caracteres con letras y números', () => {
+	it('solo limitan el largo: de 8 a 72 caracteres', () => {
 		expect(passwordSchema.safeParse('Demo1234').success).toBe(true);
-		expect(passwordSchema.safeParse('corta1').success).toBe(false);
-		expect(passwordSchema.safeParse('solamenteletras').success).toBe(false);
-		expect(passwordSchema.safeParse('12345678').success).toBe(false);
+		expect(passwordSchema.safeParse('corta12').success).toBe(false);
+		expect(passwordSchema.safeParse('solamenteletras').success).toBe(true);
+		expect(passwordSchema.safeParse('12345678').success).toBe(true);
+		expect(passwordSchema.safeParse('a'.repeat(72)).success).toBe(true);
+		expect(passwordSchema.safeParse('a'.repeat(73)).success).toBe(false);
 	});
 });

@@ -10,7 +10,6 @@
 	import {
 		ArrowDownIcon,
 		ArrowUpIcon,
-		ChevronRightIcon,
 		EyeIcon,
 		EyeOffIcon,
 		PaletteIcon,
@@ -25,17 +24,15 @@
 	import { getEditor, type PanelEditor } from './estadoEditor.svelte.ts';
 
 	interface Props {
-		activo: PanelEditor | null;
-		/**
-		 * `activo` es el panel que se muestra por defecto (no hay ?seccion=): se marca solo con espacio
-		 * para las columnas, porque en el celular el índice se ve solo, sin ningún panel abierto
-		 */
-		predeterminado?: boolean;
+		activo: PanelEditor;
 		/** URL de cada panel (?seccion=…) */
 		enlace: (panel: PanelEditor) => ResolvedPathname;
 	}
 
-	let { activo, predeterminado = false, enlace }: Props = $props();
+	let { activo, enlace }: Props = $props();
+
+	// Se monta dos veces (barra lateral y cajón del celular): los id no se repiten
+	const id = $props.id();
 
 	const editor = getEditor();
 	const secciones = $derived(ordenar(editor.tarjeta.secciones));
@@ -86,11 +83,7 @@
 
 	const claseEnlace =
 		'flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-light-three dark:focus-visible:outline-dark-three';
-	const claseActivo = $derived(
-		predeterminado
-			? 'text-light-two_d @3xl:bg-light-one_d @3xl:text-light-two dark:text-dark-two_d dark:@3xl:bg-dark-one_d dark:@3xl:text-dark-two'
-			: 'bg-light-one_d text-light-two dark:bg-dark-one_d dark:text-dark-two'
-	);
+	const claseActivo = 'bg-light-one_d text-light-two dark:bg-dark-one_d dark:text-dark-two';
 	const claseInactivo =
 		'text-light-two_d hover:bg-light-one_d/60 hover:text-light-two dark:text-dark-two_d dark:hover:bg-dark-one_d/60 dark:hover:text-dark-two';
 	const claseMini =
@@ -100,9 +93,7 @@
 {#snippet marcaActiva(esActivo: boolean)}
 	{#if esActivo}
 		<span
-			class="absolute inset-y-2 -left-px w-0.75 rounded-r-full bg-light-accent dark:bg-dark-accent {predeterminado
-				? 'hidden @3xl:block'
-				: ''}"
+			class="absolute inset-y-2 -left-px w-0.75 rounded-r-full bg-light-accent dark:bg-dark-accent"
 			aria-hidden="true"
 		></span>
 	{/if}
@@ -118,12 +109,11 @@
 					{@render marcaActiva(esActivo)}
 					<a
 						href={enlace(panel.id)}
-						aria-current={esActivo && !predeterminado ? 'page' : undefined}
+						aria-current={esActivo ? 'page' : undefined}
 						class="{claseEnlace} {esActivo ? claseActivo : claseInactivo}"
 					>
 						<panel.icono class="size-4.5 shrink-0" />
 						<span class="truncate">{panel.etiqueta}</span>
-						<ChevronRightIcon class="ml-auto size-4 shrink-0 opacity-50 @3xl:hidden" />
 					</a>
 				</li>
 			{/each}
@@ -133,7 +123,7 @@
 	<div>
 		<div class="flex items-center justify-between gap-2 px-3">
 			<!-- Los números ya dicen que es una secuencia: el título no lo repite -->
-			<p id="secciones-titulo" class="text-xs font-medium text-light-four_d dark:text-dark-four_d">
+			<p id="{id}-secciones" class="text-xs font-medium text-light-four_d dark:text-dark-four_d">
 				Secciones
 			</p>
 			<button
@@ -145,7 +135,7 @@
 				{ordenando ? 'Listo' : 'Cambiar orden'}
 			</button>
 		</div>
-		<ol aria-labelledby="secciones-titulo" class="mt-2 space-y-0.5">
+		<ol aria-labelledby="{id}-secciones" class="mt-2 space-y-0.5">
 			{#each secciones as seccion, indice (seccion.id)}
 				{@const config = SECCIONES_TARJETA[seccion.clave]}
 				{@const esActivo = activo === seccion.clave}
@@ -153,7 +143,7 @@
 					{@render marcaActiva(esActivo)}
 					<a
 						href={enlace(seccion.clave)}
-						aria-current={esActivo && !predeterminado ? 'page' : undefined}
+						aria-current={esActivo ? 'page' : undefined}
 						class="{claseEnlace} {esActivo ? claseActivo : claseInactivo} {seccion.is_visible
 							? ''
 							: 'opacity-55'}"

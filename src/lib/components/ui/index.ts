@@ -24,6 +24,7 @@ export { default as RangeField } from './rangeField.svelte';
 export { default as SegmentedControl } from './segmentedControl.svelte';
 export { default as Select } from './select.svelte';
 export { default as Sheet } from './sheet.svelte';
+export { default as Drawer } from './drawer.svelte';
 export { default as Sidebar } from './sidebar.svelte';
 export { default as StatTile } from './statTile.svelte';
 export { default as Switch } from './switch.svelte';

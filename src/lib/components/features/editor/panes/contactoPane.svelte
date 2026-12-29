@@ -12,12 +12,6 @@
 	import PanelLista from '../panelLista.svelte';
 	import TituloSeccion from '../tituloSeccion.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	// Un solo principal por tipo: al marcar uno, los demás de su tipo dejan de serlo
 	const servicio = editor.servicioLista<'contactos', TarjetaContactoInput>(
@@ -48,7 +42,6 @@
 <EditorPanel
 	titulo="Contacto"
 	descripcion="Teléfonos, correos y sitios web. El principal de cada tipo va primero en todo y es el que usa el botón flotante."
-	{alVolver}
 >
 	<TituloSeccion clave="contacto" />
 	<div class="mt-6">

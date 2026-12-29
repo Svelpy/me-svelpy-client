@@ -23,12 +23,11 @@
 	import { getEditor } from '../estadoEditor.svelte.ts';
 
 	interface Props {
-		alVolver?: () => void;
 		/** El botón de publicar del editor */
 		publicar: Snippet<['sm' | 'md']>;
 	}
 
-	let { alVolver, publicar }: Props = $props();
+	let { publicar }: Props = $props();
 
 	const editor = getEditor();
 	const tarjeta = $derived(editor.tarjeta);
@@ -86,7 +85,6 @@
 <EditorPanel
 	titulo="Compartir"
 	descripcion="Tu enlace, tu código QR y el contacto que se guardan tus clientes."
-	{alVolver}
 >
 	<div class="space-y-8">
 		{#if !tarjeta.is_public && !editor.bloqueo}
@@ -101,6 +99,12 @@
 				cuenta={editor.cuenta}
 				slug={tarjeta.slug}
 			/>
+		{:else if editor.modo === 'user'}
+			<!-- El user con plan pago no tiene botón de publicar en la barra: se decide aquí -->
+			<AlertBox variant="success" title="Tu tarjeta está publicada">
+				Cualquiera con tu enlace o tu QR la ve.
+				{#snippet accion()}{@render publicar('sm')}{/snippet}
+			</AlertBox>
 		{/if}
 
 		<section aria-labelledby="enlace-titulo">
@@ -108,7 +112,11 @@
 			<div
 				class="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-light-four/40 p-3 dark:border-dark-one_d"
 			>
-				<EnlacePublico slug={tarjeta.slug} publicada={tarjeta.is_public} class="min-w-0 flex-1" />
+				<EnlacePublico
+					slug={tarjeta.slug}
+					publicada={tarjeta.is_public}
+					class="min-w-0 flex-1 basis-60"
+				/>
 				<Button
 					variant="secondary"
 					size="sm"

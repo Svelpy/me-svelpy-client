@@ -16,6 +16,7 @@
 		RubroCombobox,
 		type EstadoEnlace
 	} from '#lib/components/features/editor/index.ts';
+	import { FondoMezclado } from '#lib/components/features/auth/index.ts';
 	import VistaPreviaRegistro from '#lib/components/features/registro/vistaPreviaRegistro.svelte';
 	import { MainLayout } from '#lib/components/layout/index.ts';
 	import { AlertBox, Button, Input } from '#lib/components/ui/index.ts';
@@ -158,6 +159,9 @@
 		else crear();
 	}
 
+	/** Color del tema que sugiere el rubro: tiñe el lado de la tarjeta */
+	const colores = $derived(TEMAS_TARJETA[valoresDeRubro(rubro).preset].colores);
+
 	const inicio = $derived.by(() => {
 		if (!rubro.trim()) return undefined;
 		const valores = valoresDeRubro(rubro);
@@ -171,7 +175,7 @@
 </script>
 
 <MainLayout title="Crea tu tarjeta | ME" noIndex canonicalUrl="/auth/sign-up">
-	<div class="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+	<div class="relative isolate grid min-h-dvh grid-cols-1 overflow-x-clip lg:grid-cols-2">
 		<main class="flex min-w-0 flex-col px-5 pt-6 pb-8 sm:px-10">
 			<a
 				href={resolve('/')}
@@ -193,7 +197,9 @@
 				/>
 			</a>
 
-			<div class="mx-auto my-auto w-full max-w-[27rem] py-12">
+			<div class="mx-auto my-auto w-full max-w-[27rem] py-4 lg:py-12">
+				<VistaPreviaRegistro {slug} {prefijo} {nombres} {apellidos} {cargo} {rubro} movil />
+
 				<!-- Dónde está: tres tramos, el naranja es lo recorrido -->
 				<div class="flex items-center justify-between gap-4">
 					<p class="text-sm font-medium text-light-two_d dark:text-dark-two_d">
@@ -215,18 +221,18 @@
 				</div>
 				<div class="mt-2.5 grid grid-cols-3 gap-1.5" aria-hidden="true">
 					{#each { length: TOTAL_PASOS } as _, indice (indice)}
-						<span
-							class={[
-								'h-1 rounded-full transition-colors duration-300',
-								indice < paso
-									? 'bg-light-accent dark:bg-dark-accent'
-									: 'bg-light-four/40 dark:bg-dark-one_d'
-							]}
-						></span>
+						<span class="h-1.5 overflow-hidden rounded-full bg-light-four/40 dark:bg-dark-one_d">
+							<span
+								class={[
+									'block h-full origin-left bg-light-accent transition-transform duration-500 motion-reduce:transition-none dark:bg-dark-accent',
+									indice < paso ? 'scale-x-100' : 'scale-x-0'
+								]}
+							></span>
+						</span>
 					{/each}
 				</div>
 
-				<form onsubmit={enviar} novalidate class="mt-10">
+				<form onsubmit={enviar} novalidate class="mt-8 lg:mt-10">
 					{#key paso}
 						<div in:fly={{ x: 16, duration: sinMovimiento ? 0 : 220 }}>
 							<h1
@@ -274,7 +280,7 @@
 										icon={LockIcon}
 										required
 										size="lg"
-										hint="Al menos 8 caracteres, con letras y números."
+										hint="Al menos 8 caracteres."
 										bind:value={password}
 										error={errorDe('password')}
 									>
@@ -375,9 +381,10 @@
 
 		<!-- La tarjeta que se arma: solo con espacio para verla al lado -->
 		<aside
-			class="hidden items-center justify-center bg-light-one_d px-10 py-16 lg:flex dark:bg-dark-one_d/50"
+			class="relative hidden items-center justify-center px-8 py-16 lg:flex"
 			aria-label="Tu tarjeta mientras la armas"
 		>
+			<FondoMezclado tono={colores.color_primario} />
 			<VistaPreviaRegistro {slug} {prefijo} {nombres} {apellidos} {cargo} {rubro} />
 		</aside>
 	</div>

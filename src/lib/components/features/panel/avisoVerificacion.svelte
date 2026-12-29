@@ -33,9 +33,7 @@
 	role="status"
 	class="border-b border-light-four/40 bg-light-one_d/70 dark:border-dark-one_d dark:bg-dark-one_d/50"
 >
-	<div
-		class="mx-auto flex max-w-[100rem] flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-sm sm:px-6 lg:px-8"
-	>
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-sm sm:px-6">
 		<p class="flex min-w-0 items-center gap-2">
 			<span
 				class="size-1.5 shrink-0 rounded-full bg-light-warning dark:bg-dark-warning"

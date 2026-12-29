@@ -23,10 +23,9 @@
 
 	interface Props {
 		tipo: 'educacion' | 'certificaciones' | 'faq';
-		alVolver?: () => void;
 	}
 
-	let { tipo, alVolver }: Props = $props();
+	let { tipo }: Props = $props();
 
 	const editor = getEditor();
 	const educaciones = editor.servicioLista<'educaciones', TarjetaEducacionInput>('educaciones');
@@ -40,7 +39,6 @@
 	<EditorPanel
 		titulo="Formación"
 		descripcion="Tus estudios, en el orden en que quieres mostrarlos. Es opcional."
-		{alVolver}
 	>
 		<TituloSeccion clave="educacion" />
 		<div class="mt-6">
@@ -83,7 +81,6 @@
 	<EditorPanel
 		titulo="Certificaciones"
 		descripcion="Con su código y el enlace donde se verifican, dan confianza a primera vista."
-		{alVolver}
 	>
 		<TituloSeccion clave="certificaciones" />
 		<div class="mt-6">
@@ -125,7 +122,6 @@
 	<EditorPanel
 		titulo="Preguntas frecuentes"
 		descripcion="Responde por adelantado lo que más te consultan: pagos, zonas, preparación."
-		{alVolver}
 	>
 		<TituloSeccion clave="faq" />
 		<div class="mt-6">

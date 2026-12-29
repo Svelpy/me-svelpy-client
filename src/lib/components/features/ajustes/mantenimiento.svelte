@@ -7,13 +7,6 @@
 	import { errorService, imagenService, tarjetaService } from '#lib/services/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
 
-	interface Props {
-		/** Tras despublicar, para refrescar las cifras */
-		onDespublicadas?: () => void;
-	}
-
-	let { onDespublicadas }: Props = $props();
-
 	let corriendo = $state<'vencidas' | 'imagenes' | null>(null);
 
 	async function despublicar() {
@@ -28,7 +21,6 @@
 						? 'Se despublicó 1 tarjeta'
 						: `Se despublicaron ${despublicadas} tarjetas`
 			);
-			if (despublicadas > 0) onDespublicadas?.();
 		} catch (causa) {
 			alert('error', errorService.getMessage(causa));
 		} finally {
@@ -56,10 +48,7 @@
 	}
 </script>
 
-<section
-	aria-labelledby="mantenimiento"
-	class="mt-14 border-t border-light-four/40 pt-8 dark:border-dark-one_d"
->
+<section aria-labelledby="mantenimiento">
 	<h2 id="mantenimiento" class="font-display text-lg font-semibold">Mantenimiento</h2>
 	<p class="mt-1 max-w-prose text-sm text-light-two_d dark:text-dark-two_d">
 		El servidor hace esto solo cada día. Úsalo si necesitas que pase ahora.

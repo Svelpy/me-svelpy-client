@@ -13,12 +13,6 @@
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
 	import VistaSerp from '../vistaSerp.svelte';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 	const inicial = untrack(() => editor.tarjeta.seo);
 	let metaTitle = $state(inicial.meta_title ?? '');
@@ -94,7 +88,6 @@
 <EditorPanel
 	titulo="SEO y GEO"
 	descripcion="Cómo aparece tu tarjeta en Google y qué datos leen las inteligencias artificiales para recomendarte."
-	{alVolver}
 >
 	<form id="form-seo" onsubmit={enviar} novalidate class="space-y-6">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}

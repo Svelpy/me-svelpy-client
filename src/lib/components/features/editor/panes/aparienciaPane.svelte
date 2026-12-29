@@ -21,12 +21,6 @@
 	import { getEditor } from '../estadoEditor.svelte.ts';
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
 
-	interface Props {
-		alVolver?: () => void;
-	}
-
-	let { alVolver }: Props = $props();
-
 	const editor = getEditor();
 
 	/** Lo editable del tema guardado: valores del preset y tipografía */
@@ -130,7 +124,6 @@
 <EditorPanel
 	titulo="Apariencia"
 	descripcion="Empieza con un tema y ajusta cada color hasta que sea tuyo."
-	{alVolver}
 >
 	<form id="form-apariencia" onsubmit={enviar} novalidate class="space-y-10">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
