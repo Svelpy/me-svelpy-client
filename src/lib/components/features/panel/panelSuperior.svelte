@@ -6,7 +6,6 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { ThemeToggle } from '#lib/components/ui/index.ts';
 	import { PANEL_NAVIGATION } from '#lib/config/navigation.config.ts';
 	import { LOGOS_ME } from '#lib/constants/index.ts';
 	import { currentRole, currentUserStore } from '#lib/stores/index.ts';
@@ -90,7 +89,6 @@
 
 			<!-- El estado y el enlace de la tarjeta viven en la cabecera del editor; aquí no se repiten -->
 			<div class="ml-auto flex min-w-0 items-center gap-2">
-				<ThemeToggle />
 				<MenuUsuario />
 			</div>
 		</div>

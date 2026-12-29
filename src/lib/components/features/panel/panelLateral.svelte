@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Header, Sidebar, ThemeToggle } from '#lib/components/ui/index.ts';
+	import { Header, Sidebar } from '#lib/components/ui/index.ts';
 	import { PANEL_NAVIGATION } from '#lib/config/navigation.config.ts';
 	import { ROLE_LABEL } from '#lib/constants/index.ts';
 	import { LogOutIcon } from '#lib/icons/outline/index.ts';
@@ -58,8 +58,8 @@
 					<p class="text-xs text-white/55">{$currentRole ? ROLE_LABEL[$currentRole] : ''}</p>
 				</div>
 			</div>
-			<div class="mt-4 flex items-center justify-between gap-1 px-1">
-				<ThemeToggle sobreOscuro />
+			<!-- El tema se elige en el menú de la cuenta, arriba a la derecha -->
+			<div class="mt-4 px-1">
 				<button
 					type="button"
 					onclick={salir}
