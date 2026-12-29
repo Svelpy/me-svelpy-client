@@ -21,11 +21,11 @@
 </script>
 
 {#if updated.current && !dismissed}
-	<!-- En móvil queda por encima de las pestañas fijas del área de clientes -->
+	<!-- En móvil queda por encima de la barra fija «Guardar cambios» del editor -->
 	<div
 		role="status"
 		transition:fly={{ y: 16, duration: 200 }}
-		class="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-light-two py-2 pr-2 pl-4 text-light-one shadow-lg md:bottom-6 dark:bg-dark-two dark:text-dark-one"
+		class="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-light-two py-2 pr-2 pl-4 text-light-one shadow-lg dark:bg-dark-two dark:text-dark-one"
 	>
 		<p class="flex-1 text-sm font-medium">Hay una nueva versión disponible</p>
 		<button
