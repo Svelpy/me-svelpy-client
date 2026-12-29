@@ -116,6 +116,27 @@ test.describe('Superadmin', () => {
 		});
 	});
 
+	test('"Nueva tarjeta" crea la cuenta y su tarjeta, sin elegir una cuenta', async ({ page }) => {
+		const api = await apiFalsa(page);
+		await iniciarSesion(page, CUENTAS.superadmin);
+		await page.goto('/panel/tarjetas');
+		await page.getByRole('link', { name: 'Nueva tarjeta' }).click();
+		await expect(page.getByRole('heading', { level: 1, name: 'Nueva tarjeta' })).toBeVisible();
+		await expect(page.getByRole('combobox', { name: /^Cuenta/ })).toHaveCount(0);
+		await expect(page.getByRole('switch', { name: 'Crear su tarjeta ahora' })).toHaveCount(0);
+
+		await page.getByLabel(/^Correo/).fill('marta@me.test');
+		await page.getByLabel(/^Nombres/).fill('Marta');
+		await page.getByLabel('Apellidos').fill('Rivas');
+		await page.getByRole('combobox', { name: /^Rubro/ }).fill('Arquitectura');
+		await expect(page.getByText(/Está libre: me\.svelpy\.com\/marta-rivas/)).toBeVisible();
+		await page.getByRole('button', { name: 'Crear cuenta y tarjeta' }).click();
+
+		await expect(aviso(page, 'Cuenta y tarjeta creadas')).toBeVisible();
+		expect(api.llamadasA('POST', '/usuarios/')[0].cuerpo).toMatchObject({ rol: 'user' });
+		expect(api.llamadasA('POST', '/tarjetas/')).toHaveLength(1);
+	});
+
 	test('un correo en uso se marca en su campo', async ({ page }) => {
 		await apiFalsa(page);
 		await iniciarSesion(page, CUENTAS.superadmin);

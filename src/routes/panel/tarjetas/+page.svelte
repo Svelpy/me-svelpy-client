@@ -105,7 +105,7 @@
 					titulo={conFiltros ? 'Ninguna tarjeta coincide' : 'Todavía no hay tarjetas'}
 					descripcion={conFiltros
 						? 'Prueba con otro estado o quita los filtros.'
-						: 'Se crean al registrarse o desde la cuenta de cada persona.'}
+						: 'Se crean al registrarse o con "Nueva tarjeta".'}
 				>
 					{#snippet acciones()}
 						{#if conFiltros}
