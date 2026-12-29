@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Avatar, DropdownMenu } from '#lib/components/ui/index.ts';
+	import { OPCIONES_TEMA } from '#lib/components/ui/opcionesTema.ts';
 	import {
 		ChevronDownIcon,
 		ExternalLinkIcon,
@@ -9,8 +10,9 @@
 		LogOutIcon,
 		UserIcon
 	} from '#lib/icons/outline/index.ts';
-	import type { DropdownOption } from '#lib/interfaces/index.ts';
+	import type { DropdownItem } from '#lib/interfaces/index.ts';
 	import { authStore, currentRole, currentUserStore } from '#lib/stores/index.ts';
+	import { modoColor, type ModoColor } from '#lib/stores/temaUi.ts';
 	import { canAccessRoute } from '#lib/utils/rbac.utils.ts';
 	import { nombreCompleto } from '#lib/utils/tarjeta.ts';
 
@@ -27,7 +29,7 @@
 	}
 
 	const opciones = $derived.by(() => {
-		const lista: DropdownOption[] = [];
+		const lista: DropdownItem[] = [];
 		if (canAccessRoute($currentRole, '/panel/mi-tarjeta')) {
 			lista.push({
 				id: 'mi-tarjeta',
@@ -53,6 +55,16 @@
 				action: () => goto(resolve('/panel/cuenta'))
 			});
 		}
+		// El tema vive aquí y no suelto en la barra: se cambia poco y así no ocupa lugar
+		lista.push({
+			id: 'tema',
+			tipo: 'segmentos',
+			label: 'Tema',
+			opciones: OPCIONES_TEMA,
+			valor: $modoColor,
+			alElegir: (valor) => modoColor.set(valor as ModoColor),
+			divider: true
+		});
 		lista.push({
 			id: 'salir',
 			label: 'Cerrar sesión',

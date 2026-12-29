@@ -39,4 +39,4 @@ export { default as TableRow } from './tableRow.svelte';
 export { default as Tabs } from './tabs.svelte';
 export { default as Text } from './text.svelte';
 export { default as TextArea } from './textArea.svelte';
-export { default as ThemeToggle } from './themeToggle.svelte';
+export { default as SelectorTema } from './selectorTema.svelte';
