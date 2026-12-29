@@ -1,12 +1,15 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { cn } from '#lib/utils/cn.ts';
 
 	interface Props {
 		publicada: boolean;
 		class?: string;
+		/** Al final de la insignia (p. ej. la flecha cuando abre un menú) */
+		children?: Snippet;
 	}
 
-	let { publicada, class: className }: Props = $props();
+	let { publicada, class: className, children }: Props = $props();
 </script>
 
 <span
@@ -19,5 +22,6 @@
 	)}
 >
 	<span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
-	{publicada ? 'Publicada' : 'Borrador'}
+	<span>{publicada ? 'Publicada' : 'Borrador'}</span>
+	{@render children?.()}
 </span>

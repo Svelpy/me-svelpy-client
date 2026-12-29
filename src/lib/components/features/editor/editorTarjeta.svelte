@@ -6,7 +6,8 @@
 	la barra lateral como cajón y el espejo como hoja, y el formulario ocupa toda la pantalla.
 
 	El user no tiene cabecera: su nombre y su enlace ya están en Perfil. Su estado, el botón de
-	publicar (solo con Free: explica que hace falta Pro) y su plan viven en la barra lateral.
+	publicar (solo con Free: explica que hace falta Pro) y su plan viven en la barra lateral. El estado
+	es también donde publica o pasa a borrador (`MenuPublicacion`), así Compartir queda para compartir.
 	Los admins conservan la cabecera con la cuenta dueña, sus acciones y los avisos de publicación.
 -->
 <script lang="ts">
@@ -42,6 +43,7 @@
 		type TarjetaYCuenta
 	} from './estadoEditor.svelte.ts';
 	import EspejoTelefono from './espejoTelefono.svelte';
+	import MenuPublicacion from './menuPublicacion.svelte';
 	import ProgresoTarjeta from './progresoTarjeta.svelte';
 	import AcercaPane from './panes/acercaPane.svelte';
 	import AparienciaPane from './panes/aparienciaPane.svelte';
@@ -147,7 +149,7 @@
 
 	/**
 	 * Con Free el user ve "Publicar" (que explica que hace falta Pro); con un plan pago no hay botón
-	 * aquí: publica o pasa a borrador desde Compartir.
+	 * aquí: publica o pasa a borrador desde el menú de su estado (y, en borrador, desde Compartir).
 	 */
 	const ofrecerPro = $derived(
 		modo === 'user' && esPlanFree(editor.cuenta) && !editor.tarjeta.is_public
@@ -179,9 +181,10 @@
 				}
 	);
 
-	async function alternarPublicacion() {
+	const alternarPublicacion = () => cambiarPublicacion(!editor.tarjeta.is_public);
+
+	async function cambiarPublicacion(publicar: boolean) {
 		publicando = true;
-		const publicar = !editor.tarjeta.is_public;
 		try {
 			if (publicar) await editor.publicar();
 			else await editor.despublicar();
@@ -213,8 +216,9 @@
 </script>
 
 <!--
-	Publicar o pasar a borrador de verdad: en la cabecera del admin y en Compartir. Si algo impide
-	publicar, el aviso (bajo la cabecera o en Compartir) dice qué y cómo resolverlo.
+	Publicar o pasar a borrador de verdad: en la cabecera del admin y, en borrador, en Compartir (el
+	user además lo hace desde su estado). Si algo impide publicar, el aviso (bajo la cabecera o en
+	Compartir) dice qué y cómo resolverlo.
 -->
 {#snippet botonPublicar(size: 'sm' | 'md' = 'md')}
 	{#if editor.tarjeta.is_public}
@@ -240,7 +244,15 @@
 		{#if lateral}<EstadoPublicacion publicada={false} />{/if}
 		<BotonPublicarFree slug={editor.tarjeta.slug} fullWidth={lateral} />
 	{:else}
-		<EstadoPublicacion publicada={editor.tarjeta.is_public} />
+		<MenuPublicacion
+			publicada={editor.tarjeta.is_public}
+			puedePublicar={editor.bloqueo === null}
+			slug={editor.tarjeta.slug}
+			{publicando}
+			align={lateral ? 'start' : 'end'}
+			onPublicar={() => cambiarPublicacion(true)}
+			onDespublicar={() => cambiarPublicacion(false)}
+		/>
 	{/if}
 {/snippet}
 

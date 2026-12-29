@@ -13,6 +13,10 @@
 		triggerElement?: HTMLElement;
 		/** Nombre accesible del menú */
 		label?: string;
+		/** Borde del botón con el que se alinea el menú: `end` (derecho) o `start` (izquierdo) */
+		align?: 'start' | 'end';
+		/** Una línea arriba de las opciones que explica el contexto (no es una opción) */
+		descripcion?: string;
 	}
 
 	let {
@@ -21,8 +25,12 @@
 		class: className = '',
 		isOpen = $bindable(),
 		triggerElement,
-		label = 'Opciones'
+		label = 'Opciones',
+		align = 'end',
+		descripcion
 	}: Props = $props();
+
+	const idDescripcion = $props.id();
 
 	let menu = $state<HTMLElement>();
 
@@ -45,7 +53,14 @@
 		const rect = triggerElement.getBoundingClientRect();
 		menu.style.position = 'fixed';
 		menu.style.top = `${rect.bottom + 6}px`;
-		menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+		if (align === 'start') {
+			// Sin salirse por la derecha cuando el botón está cerca del borde
+			menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+			menu.style.right = '';
+		} else {
+			menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+			menu.style.left = '';
+		}
 		menu.style.zIndex = '60';
 		tick().then(() => menu?.querySelector<HTMLElement>(ITEMS)?.focus());
 	});
@@ -84,10 +99,21 @@
 		style="width: {width}px;"
 		role="menu"
 		aria-label={label}
+		aria-describedby={descripcion ? idDescripcion : undefined}
 		tabindex="-1"
 		onkeydown={handleKeydown}
 		transition:scale={{ duration: 120, start: 0.96, opacity: 0 }}
 	>
+		{#if descripcion}
+			<!-- Se lee una vez por `aria-describedby`; oculta como hijo, un menú solo lleva opciones -->
+			<p
+				id={idDescripcion}
+				aria-hidden="true"
+				class="mb-1 border-b border-light-four/40 px-3 pt-2 pb-2.5 text-[0.8125rem] leading-snug text-light-two_d dark:border-dark-one_d dark:text-dark-two_d"
+			>
+				{descripcion}
+			</p>
+		{/if}
 		{#each options as option, i (option.id || i)}
 			{#if option.divider && i > 0}
 				<div
