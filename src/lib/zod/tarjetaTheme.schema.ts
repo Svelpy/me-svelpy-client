@@ -46,7 +46,7 @@ export const tarjetaSeoSchema = z.object({
 	meta_title: textoOpcional('El título para Google', 70),
 	meta_description: textoOpcional('La descripción para Google', 160),
 	og_image_url: urlImagenOpcional('La imagen para compartir'),
-	robots_index: z.boolean({ message: 'Indica si Google puede mostrar la tarjeta.' })
+	robots_index: z.literal(true)
 });
 
 /** Título propio de una sección (null = el título por defecto) */

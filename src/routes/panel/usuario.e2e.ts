@@ -292,6 +292,18 @@ test.describe('Editor: llenar los datos sin cansarse', () => {
 		]);
 	});
 
+	test('su tarjeta siempre sale en los buscadores: no hay opción para apagarlo', async ({
+		page
+	}) => {
+		await page.goto('/panel/mi-tarjeta?seccion=seo');
+		await page.getByLabel('Título para Google').fill('Pediatra en La Paz');
+		await expect(page.getByRole('switch', { name: 'Aparecer en Google' })).toHaveCount(0);
+		await page.getByRole('button', { name: 'Guardar SEO' }).click();
+		await expect(aviso(page, 'SEO guardado')).toBeVisible();
+		const guardado = api.llamadas.filter((l) => l.metodo === 'PATCH').at(-1)!;
+		expect(guardado.cuerpo).toMatchObject({ robots_index: true });
+	});
+
 	test('abre solo el grupo de colores que quiere cambiar', async ({ page }) => {
 		await page.goto('/panel/mi-tarjeta?seccion=apariencia');
 		const fondo = page.getByRole('textbox', { name: 'Fondo general', exact: true });

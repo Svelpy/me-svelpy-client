@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { AlertBox, Input, Switch, TextArea } from '#lib/components/ui/index.ts';
+	import { AlertBox, Input, TextArea } from '#lib/components/ui/index.ts';
 	import { schemaDeRubro } from '#lib/config/rubros.config.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { construirJsonLd } from '#lib/utils/jsonLdTarjeta.ts';
@@ -18,20 +18,17 @@
 	let metaTitle = $state(inicial.meta_title ?? '');
 	let metaDescription = $state(inicial.meta_description ?? '');
 	let ogImage = $state(inicial.og_image_url);
-	let robotsIndex = $state(inicial.robots_index);
 	const estado = new EstadoFormulario();
 
 	const seo = $derived({
 		meta_title: metaTitle.trim() || null,
 		meta_description: metaDescription.trim() || null,
 		og_image_url: ogImage,
-		robots_index: robotsIndex
+		// Toda tarjeta publicada sale en los buscadores: no es una opción
+		robots_index: true
 	});
-	const cambiado = $derived(
-		(Object.keys(seo) as (keyof typeof seo)[]).some(
-			(campo) => seo[campo] !== editor.tarjeta.seo[campo]
-		)
-	);
+	const CAMPOS = ['meta_title', 'meta_description', 'og_image_url'] as const;
+	const cambiado = $derived(CAMPOS.some((campo) => seo[campo] !== editor.tarjeta.seo[campo]));
 
 	$effect(() => {
 		editor.previsualizar(cambiado ? { seo: { ...editor.tarjeta.seo, ...seo } } : null, cambiado);
@@ -81,7 +78,6 @@
 		metaTitle = guardado.meta_title ?? '';
 		metaDescription = guardado.meta_description ?? '';
 		ogImage = guardado.og_image_url;
-		robotsIndex = guardado.robots_index;
 		estado.limpiar();
 	}
 
@@ -112,7 +108,6 @@
 			titulo={seo.meta_title ?? generado.titulo}
 			descripcion={seo.meta_description ?? generado.descripcion}
 			slug={editor.tarjeta.slug}
-			indexable={robotsIndex}
 		/>
 		<Input
 			label="Título para Google"
@@ -140,11 +135,6 @@
 			forma="enlace"
 			hint="Aparece cuando envías tu enlace por WhatsApp o redes. Ideal 1200 × 630. Vacía = tu foto de perfil."
 			bind:value={ogImage}
-		/>
-		<Switch
-			label="Aparecer en Google"
-			descripcion="Si lo apagas, tu tarjeta sigue abriendo con el enlace pero no sale en las búsquedas."
-			bind:checked={robotsIndex}
 		/>
 	</form>
 

@@ -18,7 +18,6 @@
 	const titulo = $derived(tituloSeoTarjeta(tarjeta));
 	const descripcion = $derived(descripcionSeoTarjeta(tarjeta));
 	const imagen = $derived(imagenSeoTarjeta(tarjeta));
-	const robots = $derived(tarjeta.seo.robots_index ? 'index, follow' : 'noindex, nofollow');
 	// GEO: datos estructurados para Google y las IAs. Se escapa "<" para no cerrar el <script>
 	const jsonLd = $derived(
 		`<script type="application/ld+json">${JSON.stringify(construirJsonLd(tarjeta, url)).replace(/</g, '\\u003c')}</${'script'}>`
@@ -28,7 +27,8 @@
 <svelte:head>
 	<title>{titulo}</title>
 	<meta name="description" content={descripcion} />
-	<meta name="robots" content={robots} />
+	<!-- Siempre indexable, aunque la tarjeta tenga guardado robots_index en false -->
+	<meta name="robots" content="index, follow" />
 	<link rel="canonical" href={url} />
 
 	<meta property="og:type" content="profile" />
