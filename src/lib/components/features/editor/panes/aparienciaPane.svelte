@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { rebasar } from '#lib/utils/cambios.ts';
 	import TarjetaFuentes from '../../tarjeta/tarjetaFuentes.svelte';
 	import { AlertBox, ColorField, RangeField, SegmentedControl } from '#lib/components/ui/index.ts';
 	import { TEMA_PRESETS, TEMAS_TARJETA } from '#lib/config/temasTarjeta.config.ts';
@@ -33,6 +34,17 @@
 	}
 
 	let tema = $state<TarjetaThemePublico>(untrack(desdeTarjeta));
+	/** Lo guardado cuando se cargó el formulario: lo distinto es lo que el usuario tocó */
+	let base = untrack(desdeTarjeta);
+
+	// Llegó la tarjeta del servidor (otra pestaña u otro dispositivo): lo no tocado toma lo nuevo
+	$effect(() => {
+		const fresco = desdeTarjeta();
+		untrack(() => {
+			tema = rebasar(tema, base, fresco);
+			base = fresco;
+		});
+	});
 	const estado = new EstadoFormulario();
 
 	/** Solo esto se envía: elegir un preset manda sus colores; cambiar la tipografía, solo ella */

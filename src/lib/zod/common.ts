@@ -11,23 +11,25 @@ export const texto = (etiqueta: string, max: number) =>
 		.min(1, { message: `${etiqueta} es obligatorio.` })
 		.max(max, { message: `${etiqueta} admite hasta ${max} caracteres.` });
 
-/** Texto opcional: vacío o ausente se guarda como null */
+/**
+ * Vacío pasa a null (borra lo guardado); ausente sigue ausente. Un `PATCH` con un campo en null lo
+ * borra, así que un formulario que no tiene ese campo no debe inventarlo.
+ */
+const vacioANull = (valor: string | null | undefined) =>
+	valor === undefined ? undefined : valor || null;
+
+/** Texto opcional: vacío se guarda como null; ausente no se envía */
 export const textoOpcional = (etiqueta: string, max: number) =>
 	z
 		.string()
 		.trim()
 		.max(max, { message: `${etiqueta} admite hasta ${max} caracteres.` })
 		.nullish()
-		.transform((valor) => valor || null);
+		.transform(vacioANull);
 
-/** Aplica `schema` solo si hay valor; vacío o ausente queda en null */
+/** Aplica `schema` solo si hay valor; vacío queda en null y ausente no se envía */
 const siHayValor = (schema: z.ZodType<string, string>) =>
-	z
-		.string()
-		.trim()
-		.nullish()
-		.transform((valor) => valor || null)
-		.pipe(schema.nullable());
+	z.string().trim().nullish().transform(vacioANull).pipe(schema.nullish());
 
 function esUrlHttps(valor: string): boolean {
 	try {

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
 	import { resolve } from '$app/paths';
 	import { CrearTarjetaForm, EditorTarjeta } from '#lib/components/features/editor/index.ts';
+	import type { TarjetaYCuenta } from '#lib/components/features/editor/estadoEditor.svelte.ts';
 	import { MainLayout } from '#lib/components/layout/index.ts';
 	import { EditorSkeleton } from '#lib/components/skeletons/index.ts';
 	import { AlertBox, Button } from '#lib/components/ui/index.ts';
@@ -37,6 +39,18 @@
 		authStore.setTarjeta(resumenDeTarjeta(tarjeta));
 	}
 
+	/**
+	 * Lo del servidor, no lo de esta pestaña: `/usuarios/me` trae la cuenta y la tarjeta, y de paso
+	 * actualiza la sesión (plan, correo verificado).
+	 */
+	async function recargar(): Promise<TarjetaYCuenta> {
+		await authStore.refreshUser();
+		const { tarjeta } = get(miTarjetaStore);
+		const sesion = get(currentUserStore);
+		if (!tarjeta || !sesion) throw new Error('La cuenta ya no tiene tarjeta');
+		return { tarjeta, cuenta: sesion.user };
+	}
+
 	/** Recién creada: se trae completa (con theme, SEO y vitrina) */
 	async function creada() {
 		await authStore.refreshUser();
@@ -54,6 +68,7 @@
 				modo="user"
 				base={resolve('/panel/mi-tarjeta')}
 				onActualizada={sincronizar}
+				{recargar}
 			/>
 		{/key}
 	{:else}
