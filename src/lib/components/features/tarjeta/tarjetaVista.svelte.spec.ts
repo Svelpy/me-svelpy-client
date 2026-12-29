@@ -42,6 +42,71 @@ describe('TarjetaVista', () => {
 		await expect.element(screen.getByRole('link', { name: 'Agendar cita' })).toBeVisible();
 	});
 
+	it.each(['arriba', 'abajo', 'izquierda', 'derecha'] as const)(
+		'con la empresa en «%s» se ven su logo y su nombre',
+		async (nombre_empresa_posicion) => {
+			const screen = await render(TarjetaVista, {
+				tarjeta: tarjetaDePrueba({
+					nombre_empresa: 'Consultorio Norte',
+					logo_empresa_url: 'https://res.cloudinary.com/demo/logo.png',
+					nombre_empresa_posicion
+				})
+			});
+			await expect.element(screen.getByText('Consultorio Norte')).toBeInTheDocument();
+			expect(screen.container.querySelector('img[src$="logo.png"]')).not.toBeNull();
+		}
+	);
+
+	it('con la empresa oculta no se ve ni el logo ni el nombre', async () => {
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({
+				nombre_empresa: 'Consultorio Norte',
+				logo_empresa_url: 'https://res.cloudinary.com/demo/logo.png',
+				nombre_empresa_posicion: 'oculto'
+			})
+		});
+		expect(screen.container.textContent).not.toContain('Consultorio Norte');
+		expect(screen.container.querySelector('img[src$="logo.png"]')).toBeNull();
+	});
+
+	it('muestra la descripción de una certificación y la región de una ubicación', async () => {
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({
+				certificaciones: [
+					{
+						id: 'c1',
+						nombre: 'Lactancia materna',
+						entidad_emisora: null,
+						codigo_credencial: null,
+						url_credencial: null,
+						fecha_emision: null,
+						fecha_expiracion: null,
+						no_expira: true,
+						descripcion: 'Curso de 40 horas.',
+						orden: 0
+					}
+				] as never,
+				ubicaciones: [
+					{
+						id: 'u1',
+						nombre: 'Consultorio',
+						direccion: 'Calle Sucre 10',
+						ciudad: 'Tarija',
+						departamento: 'Tarija',
+						pais: 'Bolivia',
+						maps_url: null,
+						lat: null,
+						lng: null,
+						orden: 0,
+						horarios: []
+					}
+				] as never
+			})
+		});
+		await expect.element(screen.getByText('Curso de 40 horas.')).toBeVisible();
+		await expect.element(screen.getByText('Tarija, Bolivia')).toBeVisible();
+	});
+
 	it('entrega la paleta del profesional como variables del tema', async () => {
 		const screen = await render(TarjetaVista, { tarjeta: tarjetaDePrueba() });
 		const raiz = screen.getByTestId('tarjeta-vista');

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { AlertBox, Button, Input, Select } from '#lib/components/ui/index.ts';
-	import { NOMBRE_EMPRESA_POSICION_LABEL, PREFIJOS_SUGERIDOS } from '#lib/constants/data.ts';
-	import type { NombreEmpresaPosicion } from '#lib/interfaces/index.ts';
+	import { AlertBox, Input } from '#lib/components/ui/index.ts';
+	import { PREFIJOS_SUGERIDOS } from '#lib/constants/data.ts';
 	import { currentRole } from '#lib/stores/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { canCambiarSlug } from '#lib/utils/rbac.utils.ts';
@@ -13,44 +12,52 @@
 	import EditorPanel from '../editorPanel.svelte';
 	import { getEditor } from '../estadoEditor.svelte.ts';
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
+	import PosicionEmpresa from '../posicionEmpresa.svelte';
 	import RubroCombobox from '../rubroCombobox.svelte';
 
 	const editor = getEditor();
-	const inicial = untrack(() => editor.tarjeta);
 
-	let prefijo = $state(inicial.prefijo ?? '');
-	let nombres = $state(inicial.nombres);
-	let apellidos = $state(inicial.apellidos ?? '');
-	let cargo = $state(inicial.cargo ?? '');
-	let rubro = $state(inicial.rubro);
-	let empresa = $state(inicial.nombre_empresa ?? '');
-	let posicion = $state<NombreEmpresaPosicion>(inicial.nombre_empresa_posicion);
-	let slug = $state(inicial.slug);
-	let profileUrl = $state(inicial.profile_url);
-	let coverUrl = $state(inicial.cover_url);
-	let logoUrl = $state(inicial.logo_empresa_url);
-	let agendaUrl = $state(inicial.photo_usuario_url);
+	/** El formulario tal como está guardado */
+	function desdeTarjeta() {
+		const t = editor.tarjeta;
+		return {
+			prefijo: t.prefijo ?? '',
+			nombres: t.nombres,
+			apellidos: t.apellidos ?? '',
+			cargo: t.cargo ?? '',
+			rubro: t.rubro,
+			empresa: t.nombre_empresa ?? '',
+			posicion: t.nombre_empresa_posicion,
+			slug: t.slug,
+			profile_url: t.profile_url,
+			cover_url: t.cover_url,
+			logo_empresa_url: t.logo_empresa_url,
+			photo_usuario_url: t.photo_usuario_url
+		};
+	}
+
+	let campos = $state(untrack(desdeTarjeta));
 	const estado = new EstadoFormulario();
 	const listaPrefijos = $props.id();
 
 	const puedeCambiarSlug = $derived(canCambiarSlug($currentRole));
 
 	const datos = $derived({
-		prefijo: prefijo.trim() || null,
-		nombres: nombres.trim(),
-		apellidos: apellidos.trim() || null,
-		cargo: cargo.trim() || null,
-		rubro: rubro.trim(),
-		nombre_empresa: empresa.trim() || null,
-		nombre_empresa_posicion: posicion,
-		profile_url: profileUrl,
-		cover_url: coverUrl,
-		logo_empresa_url: logoUrl,
-		photo_usuario_url: agendaUrl
+		prefijo: campos.prefijo.trim() || null,
+		nombres: campos.nombres.trim(),
+		apellidos: campos.apellidos.trim() || null,
+		cargo: campos.cargo.trim() || null,
+		rubro: campos.rubro.trim(),
+		nombre_empresa: campos.empresa.trim() || null,
+		nombre_empresa_posicion: campos.posicion,
+		profile_url: campos.profile_url,
+		cover_url: campos.cover_url,
+		logo_empresa_url: campos.logo_empresa_url,
+		photo_usuario_url: campos.photo_usuario_url
 	});
 
 	const cambiado = $derived(
-		slug !== editor.tarjeta.slug ||
+		campos.slug !== editor.tarjeta.slug ||
 			(Object.keys(datos) as (keyof typeof datos)[]).some(
 				(campo) => datos[campo] !== editor.tarjeta[campo]
 			)
@@ -62,128 +69,157 @@
 	});
 	$effect(() => () => editor.previsualizar(null, false));
 
+	function descartar() {
+		campos = desdeTarjeta();
+		estado.limpiar();
+	}
+
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
-		estado.enviar(tarjetaEditarSchema, { ...datos, slug }, async (validos) => {
+		estado.enviar(tarjetaEditarSchema, { ...datos, slug: campos.slug }, async (validos) => {
 			const { slug: nuevoSlug, ...resto } = validos;
 			// Solo se envía el enlace si cambió (y solo los admins pueden cambiarlo)
 			const cambiaSlug = puedeCambiarSlug && nuevoSlug !== editor.tarjeta.slug;
 			await editor.guardarDatos(cambiaSlug ? { ...resto, slug: nuevoSlug } : resto);
+			campos = desdeTarjeta();
 			alert('success', 'Cambios guardados');
 		});
 	}
+
+	const bloque = 'space-y-4 border-t border-light-four/40 pt-7 dark:border-dark-one_d';
 </script>
 
 <EditorPanel
 	titulo="Perfil"
-	descripcion="Cómo te presentas: tu nombre, a qué te dedicas y tus imágenes."
+	descripcion="Cómo te presentas: tus imágenes, tu nombre y a qué te dedicas."
+	guardado={{ formulario: 'form-perfil', cambiado, enviando: estado.enviando, descartar }}
 >
-	<form id="form-perfil" onsubmit={enviar} novalidate class="space-y-6">
+	<form id="form-perfil" onsubmit={enviar} novalidate class="space-y-7">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
-		<div class="grid gap-5 sm:grid-cols-[8rem_1fr_1fr]">
-			<Input
-				label="Prefijo"
-				list={listaPrefijos}
-				placeholder="Dra."
-				maxlength={30}
-				bind:value={prefijo}
-				error={estado.errores.prefijo}
-			/>
-			<Input
-				label="Nombres"
-				required
-				maxlength={150}
-				bind:value={nombres}
-				error={estado.errores.nombres}
-			/>
-			<Input
-				label="Apellidos"
-				maxlength={150}
-				bind:value={apellidos}
-				error={estado.errores.apellidos}
-			/>
-		</div>
-		<datalist id={listaPrefijos}>
-			{#each PREFIJOS_SUGERIDOS as opcion (opcion)}<option value={opcion}></option>{/each}
-		</datalist>
-		<div class="grid gap-5 sm:grid-cols-2">
-			<Input
-				label="Cargo"
-				placeholder="Pediatra y neonatóloga"
-				maxlength={150}
-				bind:value={cargo}
-				error={estado.errores.cargo}
-			/>
-			<RubroCombobox bind:value={rubro} error={estado.errores.rubro} />
-		</div>
-		<div class="grid gap-5 sm:grid-cols-2">
-			<Input
-				label="Empresa"
-				maxlength={200}
-				bind:value={empresa}
-				error={estado.errores.nombre_empresa}
-			/>
-			<Select label="Dónde se muestra la empresa" bind:value={posicion}>
-				{#each Object.entries(NOMBRE_EMPRESA_POSICION_LABEL) as [valor, etiqueta] (valor)}
-					<option value={valor}>{etiqueta}</option>
-				{/each}
-			</Select>
-		</div>
 
-		{#if puedeCambiarSlug}
-			<!-- Solo los admins cambian el enlace -->
-			<CampoEnlace
-				bind:value={slug}
-				required
-				actual={editor.tarjeta.slug}
-				pistas={[apellidos, rubro]}
-				hint="Los QR siguen funcionando, pero los enlaces que ya compartió dejan de abrir."
-				error={estado.errores.slug}
-			/>
-		{:else}
-			<div>
-				<p class="text-sm font-medium">Enlace de la tarjeta</p>
-				<p class="mt-1.5 font-mono text-[0.9375rem]">{DOMINIO_PUBLICO}/{editor.tarjeta.slug}</p>
-				<p class="mt-1 text-xs text-light-two_d dark:text-dark-two_d">
-					Para cambiarlo, escríbenos: los enlaces que ya compartiste dejarían de abrir.
-				</p>
+		<div class="@container">
+			<div class="grid grid-cols-2 gap-4 @lg:grid-cols-[minmax(0,1fr)_9rem_9rem]">
+				<CampoImagen
+					id="portada"
+					label="Portada"
+					tipo="portada"
+					forma="portada"
+					hint="Horizontal. Va detrás de tu foto."
+					bind:value={campos.cover_url}
+					class="col-span-2 @lg:col-span-1"
+				/>
+				<CampoImagen
+					id="foto-perfil"
+					label="Foto de perfil"
+					tipo="perfil"
+					hint="Tu cara al centro."
+					bind:value={campos.profile_url}
+				/>
+				<CampoImagen
+					id="foto-agenda"
+					label="Foto para la agenda"
+					tipo="agenda"
+					hint="Para quien guarde tu contacto. Vacía = la de perfil."
+					bind:value={campos.photo_usuario_url}
+				/>
 			</div>
-		{/if}
+		</div>
 
-		<div
-			class="grid gap-6 border-t border-light-four/40 pt-6 lg:grid-cols-2 dark:border-dark-one_d"
-		>
-			<CampoImagen
-				id="foto-perfil"
-				label="Foto de perfil"
-				tipo="perfil"
-				hint="Cuadrada, con tu cara al centro."
-				bind:value={profileUrl}
+		<fieldset class={bloque}>
+			<legend class="float-left w-full font-display text-base font-semibold">
+				Nombre y profesión
+			</legend>
+			<div class="clear-both grid gap-4 sm:grid-cols-[7rem_1fr_1fr]">
+				<Input
+					label="Prefijo"
+					list={listaPrefijos}
+					placeholder="Dra."
+					maxlength={30}
+					bind:value={campos.prefijo}
+					error={estado.errores.prefijo}
+				/>
+				<Input
+					label="Nombres"
+					required
+					maxlength={150}
+					bind:value={campos.nombres}
+					error={estado.errores.nombres}
+				/>
+				<Input
+					label="Apellidos"
+					maxlength={150}
+					bind:value={campos.apellidos}
+					error={estado.errores.apellidos}
+				/>
+			</div>
+			<datalist id={listaPrefijos}>
+				{#each PREFIJOS_SUGERIDOS as opcion (opcion)}<option value={opcion}></option>{/each}
+			</datalist>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<Input
+					label="Cargo"
+					placeholder="Pediatra y neonatóloga"
+					hint="Se ve bajo tu nombre."
+					maxlength={150}
+					bind:value={campos.cargo}
+					error={estado.errores.cargo}
+				/>
+				<RubroCombobox
+					bind:value={campos.rubro}
+					hint="Ayuda a Google a clasificarte. Se ve solo si no pones cargo."
+					error={estado.errores.rubro}
+				/>
+			</div>
+		</fieldset>
+
+		<fieldset class={bloque}>
+			<legend class="float-left w-full font-display text-base font-semibold">Empresa</legend>
+			<div class="clear-both grid gap-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
+				<CampoImagen
+					id="logo"
+					label="Logo de la empresa"
+					tipo="logo"
+					entera
+					bind:value={campos.logo_empresa_url}
+				/>
+				<Input
+					label="Nombre de la empresa"
+					placeholder="Consultorio, estudio o marca"
+					maxlength={200}
+					bind:value={campos.empresa}
+					error={estado.errores.nombre_empresa}
+					class="self-center"
+				/>
+			</div>
+			<PosicionEmpresa
+				bind:value={campos.posicion}
+				hayNombre={!!datos.nombre_empresa}
+				hayLogo={!!campos.logo_empresa_url}
 			/>
-			<CampoImagen
-				id="portada"
-				label="Portada"
-				tipo="portada"
-				hint="Horizontal. Va detrás de tu foto."
-				bind:value={coverUrl}
-			/>
-			<CampoImagen id="logo" label="Logo de la empresa" tipo="logo" bind:value={logoUrl} />
-			<CampoImagen
-				id="foto-agenda"
-				label="Foto para la agenda"
-				tipo="agenda"
-				hint="Se guarda con tu contacto. Si la dejas vacía, usamos tu foto de perfil."
-				bind:value={agendaUrl}
-			/>
+		</fieldset>
+
+		<div class={bloque}>
+			{#if puedeCambiarSlug}
+				<!-- Solo los admins cambian el enlace -->
+				<CampoEnlace
+					bind:value={campos.slug}
+					required
+					actual={editor.tarjeta.slug}
+					pistas={[campos.apellidos, campos.rubro]}
+					hint="Los QR siguen funcionando, pero los enlaces que ya compartió dejan de abrir."
+					error={estado.errores.slug}
+				/>
+			{:else}
+				<div>
+					<p class="text-sm font-medium">Enlace de la tarjeta</p>
+					<p class="mt-1.5 font-mono text-[0.9375rem] break-all">
+						{DOMINIO_PUBLICO}/{editor.tarjeta.slug}
+					</p>
+					<p class="mt-1 text-xs text-light-two_d dark:text-dark-two_d">
+						Para cambiarlo, escríbenos: los enlaces que ya compartiste dejarían de abrir.
+					</p>
+				</div>
+			{/if}
 		</div>
 	</form>
-
-	{#snippet pie()}
-		{#if cambiado}<span class="mr-auto text-sm text-light-two_d dark:text-dark-two_d">
-				Cambios sin guardar
-			</span>{/if}
-		<Button type="submit" form="form-perfil" loading={estado.enviando} disabled={!cambiado}>
-			Guardar cambios
-		</Button>
-	{/snippet}
 </EditorPanel>

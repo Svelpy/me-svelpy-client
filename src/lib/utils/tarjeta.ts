@@ -104,6 +104,18 @@ export function formatearPrecio(valor: number | string, moneda: string): string 
 	}
 }
 
+/** "Santa Cruz de la Sierra, Santa Cruz, Bolivia": lo que haya, sin repetir ("La Paz, Bolivia") */
+export function regionDe(ubicacion: {
+	ciudad: string | null;
+	departamento: string | null;
+	pais: string | null;
+}): string {
+	const partes = [ubicacion.ciudad, ubicacion.departamento, ubicacion.pais]
+		.map((parte) => parte?.trim())
+		.filter((parte): parte is string => !!parte);
+	return [...new Set(partes)].join(', ');
+}
+
 /** Año de una fecha YYYY-MM-DD */
 export function anioDe(fecha: string | null): string | null {
 	return fecha ? fecha.slice(0, 4) : null;

@@ -40,6 +40,11 @@
 							)}.{/if}
 						{vigencia(certificacion) ?? ''}
 					</p>
+					{#if certificacion.descripcion}
+						<p class="mt-1.5 text-sm whitespace-pre-line text-t-texto">
+							{certificacion.descripcion}
+						</p>
+					{/if}
 					{#if certificacion.codigo_credencial}
 						<p class="mt-1 text-sm text-t-texto-sec">
 							Código <span class="font-mono text-t-texto">{certificacion.codigo_credencial}</span>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { AlertBox, Button, Input, Select, Switch } from '#lib/components/ui/index.ts';
+	import { AlertBox, Input, Select, Switch } from '#lib/components/ui/index.ts';
 	import { MONEDAS } from '#lib/constants/data.ts';
 	import { BuildindStoreIcon, PhotoIcon, TagIcon } from '#lib/icons/outline/index.ts';
 	import type {
@@ -12,6 +12,7 @@
 	import { alert } from '#lib/utils/alert.ts';
 	import { formatearPrecio, ordenar } from '#lib/utils/tarjeta.ts';
 	import { vitrinaSchema } from '#lib/zod/vitrina.schema.ts';
+	import Desplegable from '../desplegable.svelte';
 	import EditorPanel from '../editorPanel.svelte';
 	import { getEditor } from '../estadoEditor.svelte.ts';
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
@@ -62,6 +63,23 @@
 	});
 	$effect(() => () => editor.previsualizar(null, false));
 
+	function descartar() {
+		config = desdeTarjeta();
+		estado.limpiar();
+	}
+
+	const resumenAjustes = $derived(
+		[
+			config.moneda,
+			config.mostrar_precios ? 'precios visibles' : 'precios ocultos',
+			config.campos.filter((campo) => campo.trim()).join(', ')
+		]
+			.filter(Boolean)
+			.join('; ')
+	);
+	const categoriaOculta = (id: string | null) =>
+		vitrina.categorias.some((c) => c.id === id && !c.is_visible);
+
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
 		estado.enviar(vitrinaSchema, datos, async (validos) => {
@@ -79,6 +97,13 @@
 <EditorPanel
 	titulo="Vitrina"
 	descripcion="Tus servicios o productos con foto y precio. Cada uno lleva un botón para consultarte por WhatsApp."
+	guardado={{
+		formulario: 'form-vitrina',
+		cambiado,
+		enviando: estado.enviando,
+		etiqueta: 'Guardar ajustes',
+		descartar
+	}}
 >
 	<TituloSeccion clave="vitrina" />
 
@@ -123,7 +148,7 @@
 									? formatearPrecio(item.precio, vitrina.moneda)
 									: 'Precio a consultar'}{nombreCategoria(item.categoria_id)
 									? `, ${nombreCategoria(item.categoria_id)}`
-									: ''}
+									: ''}{categoriaOculta(item.categoria_id) ? '. No se ve: categoría oculta' : ''}
 							</p>
 						</div>
 					</div>
@@ -184,45 +209,40 @@
 		</div>
 	</section>
 
-	<form
-		id="form-vitrina"
-		onsubmit={enviar}
-		novalidate
-		class="mt-10 space-y-5 border-t border-light-four/40 pt-8 dark:border-dark-one_d"
-	>
-		<h3 class="font-display text-base font-semibold">Ajustes de la vitrina</h3>
-		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
-		<Switch
-			label="Mostrar precios"
-			descripcion="Si lo apagas, cada ítem invita a consultar el precio."
-			bind:checked={config.mostrar_precios}
-		/>
-		<Select label="Moneda" bind:value={config.moneda} class="sm:max-w-xs">
-			{#each MONEDAS as moneda (moneda.codigo)}<option value={moneda.codigo}>
-					{moneda.nombre}
-				</option>{/each}
-		</Select>
-		<fieldset>
-			<legend class="text-sm font-medium">Datos extra de cada ítem</legend>
-			<p class="mt-0.5 text-xs text-light-two_d dark:text-dark-two_d">
-				Por ejemplo Dormitorios y Superficie, o Duración. Vacío = no se usa.
-			</p>
-			<div class="mt-3 grid gap-3 sm:grid-cols-2">
-				{#each config.campos as _, indice (indice)}
-					<Input
-						aria-label="Nombre del dato {indice + 1}"
-						placeholder="Dato {indice + 1}"
-						maxlength={40}
-						bind:value={config.campos[indice]}
-						error={estado.errores[`campo${indice + 1}_nombre`]}
-					/>
-				{/each}
-			</div>
-		</fieldset>
-		{#if cambiado}
-			<div class="flex justify-end">
-				<Button type="submit" loading={estado.enviando}>Guardar ajustes</Button>
-			</div>
-		{/if}
+	<form id="form-vitrina" onsubmit={enviar} novalidate class="mt-10">
+		<Desplegable
+			titulo="Ajustes de la vitrina"
+			resumen={resumenAjustes}
+			forzarAbierto={!!estado.error}
+		>
+			{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
+			<Switch
+				label="Mostrar precios"
+				descripcion="Si lo apagas, cada ítem invita a consultar el precio."
+				bind:checked={config.mostrar_precios}
+			/>
+			<Select label="Moneda" bind:value={config.moneda} class="sm:max-w-xs">
+				{#each MONEDAS as moneda (moneda.codigo)}<option value={moneda.codigo}>
+						{moneda.nombre}
+					</option>{/each}
+			</Select>
+			<fieldset>
+				<legend class="text-sm font-medium">Datos extra de cada ítem</legend>
+				<p class="mt-0.5 text-xs text-light-two_d dark:text-dark-two_d">
+					Por ejemplo Dormitorios y Superficie, o Duración. Vacío = no se usa.
+				</p>
+				<div class="mt-3 grid gap-3 sm:grid-cols-2">
+					{#each config.campos as _, indice (indice)}
+						<Input
+							aria-label="Nombre del dato {indice + 1}"
+							placeholder="Dato {indice + 1}"
+							maxlength={40}
+							bind:value={config.campos[indice]}
+							error={estado.errores[`campo${indice + 1}_nombre`]}
+						/>
+					{/each}
+				</div>
+			</fieldset>
+		</Desplegable>
 	</form>
 </EditorPanel>

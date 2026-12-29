@@ -1,18 +1,60 @@
 <script lang="ts">
 	import { ICONOS_RED } from '../../tarjeta/iconosRed';
-	import { RED_SOCIAL_LABEL } from '#lib/constants/data.ts';
-	import { ShareIcon } from '#lib/icons/outline/index.ts';
+	import { Button, Input } from '#lib/components/ui/index.ts';
+	import { LIMITES_TARJETA } from '#lib/constants/limites.ts';
+	import { RED_SOCIAL_LABEL, REDES_AGENDA } from '#lib/constants/data.ts';
+	import { LinkIcon, ShareIcon } from '#lib/icons/outline/index.ts';
 	import type { TarjetaSocial, TarjetaSocialInput } from '#lib/interfaces/index.ts';
-	import { urlSinProtocolo } from '#lib/utils/contacto.ts';
+	import { alert } from '#lib/utils/alert.ts';
+	import {
+		detectarRedSocial,
+		urlSinProtocolo,
+		usuarioDesdeUrl,
+		websiteUrl
+	} from '#lib/utils/contacto.ts';
 	import { ordenar } from '#lib/utils/tarjeta.ts';
+	import { tarjetaSocialSchema } from '#lib/zod/tarjetaSocial.schema.ts';
 	import EditorPanel from '../editorPanel.svelte';
 	import { getEditor } from '../estadoEditor.svelte.ts';
+	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
 	import RedForm from '../formularios/redForm.svelte';
 	import PanelLista from '../panelLista.svelte';
 	import TituloSeccion from '../tituloSeccion.svelte';
 
 	const editor = getEditor();
 	const servicio = editor.servicioLista<'redes', TarjetaSocialInput>('redes');
+
+	// ── Lo común: pegar el enlace y listo ──
+	let enlace = $state('');
+	const rapido = new EstadoFormulario();
+	const lleno = $derived(editor.tarjeta.redes.length >= LIMITES_TARJETA.redes);
+
+	async function agregarEnlace(event: SubmitEvent) {
+		event.preventDefault();
+		const url = websiteUrl(enlace.trim());
+		const red = detectarRedSocial(url);
+		if (!red) {
+			rapido.errores = {
+				url: 'No reconocemos esa red. Usa «Agregar red» para elegirla tú.'
+			};
+			return;
+		}
+		if (editor.tarjeta.redes.some((social) => social.url === url)) {
+			rapido.errores = { url: 'Ese enlace ya está en tu lista.' };
+			return;
+		}
+		// En los de agenda el enlace no lleva un usuario que mostrar
+		const username = REDES_AGENDA.includes(red) ? '' : (usuarioDesdeUrl(url) ?? '');
+		const agregada = await rapido.enviar(
+			tarjetaSocialSchema,
+			{ red, url, username },
+			async (validos) => {
+				await servicio.crear(validos as TarjetaSocialInput);
+				alert('success', `${RED_SOCIAL_LABEL[red]} agregada`);
+			}
+		);
+		if (agregada) enlace = '';
+	}
 </script>
 
 <EditorPanel
@@ -20,7 +62,30 @@
 	descripcion="Tus perfiles y tus enlaces para agendar. Calendly y Doctoralia activan el botón «Agendar cita»."
 >
 	<TituloSeccion clave="redes" />
-	<div class="mt-6">
+	<form onsubmit={agregarEnlace} novalidate class="mt-6">
+		<div class="flex items-end gap-2">
+			<Input
+				label="Pega el enlace de tu perfil"
+				inputmode="url"
+				icon={LinkIcon}
+				placeholder="instagram.com/tu.usuario"
+				autocomplete="off"
+				disabled={lleno}
+				bind:value={enlace}
+				oninput={() => rapido.limpiar()}
+				class="min-w-0 flex-1"
+			/>
+			<Button type="submit" loading={rapido.enviando} disabled={lleno || !enlace.trim()}>
+				Agregar enlace
+			</Button>
+		</div>
+		{#if rapido.errores.url || rapido.error}
+			<p class="mt-1.5 text-xs font-medium text-light-error dark:text-dark-error" role="alert">
+				{rapido.errores.url ?? rapido.error}
+			</p>
+		{/if}
+	</form>
+	<div class="mt-5">
 		<PanelLista
 			items={ordenar(editor.tarjeta.redes)}
 			{servicio}

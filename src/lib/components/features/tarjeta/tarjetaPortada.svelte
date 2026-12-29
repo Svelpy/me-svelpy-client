@@ -27,7 +27,11 @@
 	const empresa = $derived(tarjeta.nombre_empresa);
 	const logo = $derived(tarjeta.logo_empresa_url);
 	const insignia = $derived((posicion === 'izquierda' || posicion === 'derecha') && !!logo);
-	const empresaBajoCargo = $derived(!!empresa && posicion !== 'arriba' && posicion !== 'oculto');
+	// «Bajo el cargo»: ahí van juntos logo y nombre (o el que haya)
+	const logoBajoCargo = $derived(posicion === 'abajo' && !!logo);
+	const empresaBajoCargo = $derived(
+		(!!empresa && posicion !== 'arriba' && posicion !== 'oculto') || logoBajoCargo
+	);
 </script>
 
 <header>
@@ -97,7 +101,21 @@
 		</svelte:element>
 		<p class="mt-1.5 text-[1.0625rem] text-t-texto">{tarjeta.cargo ?? tarjeta.rubro}</p>
 		{#if empresaBajoCargo}
-			<p class="mt-0.5 font-semibold text-t-primario">{empresa}</p>
+			<p
+				class={[
+					'flex max-w-full items-center justify-center gap-2 font-semibold text-t-primario',
+					logoBajoCargo ? 'mt-2.5' : 'mt-0.5'
+				]}
+			>
+				{#if logoBajoCargo}
+					<img
+						src={logo}
+						alt={empresa ? `Logo de ${empresa}` : 'Logo de la empresa'}
+						class={['shrink-0 rounded-lg object-cover', empresa ? 'size-8' : 'size-12']}
+					/>
+				{/if}
+				{#if empresa}<span class="min-w-0">{empresa}</span>{/if}
+			</p>
 		{/if}
 	</div>
 </header>

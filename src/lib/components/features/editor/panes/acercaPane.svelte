@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { AlertBox, Button, TextArea } from '#lib/components/ui/index.ts';
+	import { AlertBox, TextArea } from '#lib/components/ui/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { textoOpcional } from '#lib/zod/common.ts';
 	import { z } from 'zod';
@@ -22,10 +22,16 @@
 	});
 	$effect(() => () => editor.previsualizar(null, false));
 
+	function descartar() {
+		texto = editor.tarjeta.acerca_de_mi ?? '';
+		estado.limpiar();
+	}
+
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
 		estado.enviar(esquema, { acerca_de_mi: texto }, async (validos) => {
 			await editor.guardarDatos(validos);
+			texto = editor.tarjeta.acerca_de_mi ?? '';
 			alert('success', 'Cambios guardados');
 		});
 	}
@@ -34,6 +40,7 @@
 <EditorPanel
 	titulo="Acerca de mí"
 	descripcion="Quién eres y cómo trabajas. Escríbelo como se lo contarías a un cliente."
+	guardado={{ formulario: 'form-acerca', cambiado, enviando: estado.enviando, descartar }}
 >
 	<TituloSeccion clave="acerca" />
 	<form id="form-acerca" onsubmit={enviar} novalidate class="mt-6 space-y-4">
@@ -48,9 +55,4 @@
 			error={estado.errores.acerca_de_mi}
 		/>
 	</form>
-	{#snippet pie()}
-		<Button type="submit" form="form-acerca" loading={estado.enviando} disabled={!cambiado}>
-			Guardar cambios
-		</Button>
-	{/snippet}
 </EditorPanel>

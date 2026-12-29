@@ -19,7 +19,7 @@ test.describe('Panel del user', () => {
 
 	test('ve cada cambio del perfil en el espejo y guarda solo sus datos', async ({ page }) => {
 		const espejo = page.locator('[data-espejo]');
-		await page.getByLabel('Cargo').fill('Pediatra y alergóloga');
+		await page.getByLabel('Cargo', { exact: true }).fill('Pediatra y alergóloga');
 		await expect(espejo.getByText('Pediatra y alergóloga')).toBeVisible();
 		await expect(page.getByText('Vista previa con cambios sin guardar')).toBeVisible();
 
@@ -33,7 +33,7 @@ test.describe('Panel del user', () => {
 		expect(patch.cuerpo).not.toHaveProperty('contactos');
 
 		await page.reload();
-		await expect(page.getByLabel('Cargo')).toHaveValue('Pediatra y alergóloga');
+		await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('Pediatra y alergóloga');
 	});
 
 	test('no puede cambiar el enlace de su tarjeta', async ({ page }) => {
@@ -180,6 +180,146 @@ test.describe('Panel del user', () => {
 			current_password: CUENTAS.ana.password,
 			new_password: 'solamenteletras'
 		});
+	});
+});
+
+test.describe('Editor: llenar los datos sin cansarse', () => {
+	let api: ApiFalsa;
+
+	test.beforeEach(async ({ page }) => {
+		api = await apiFalsa(page);
+		await iniciarSesion(page, CUENTAS.ana);
+		await expect(page.getByRole('heading', { level: 1, name: NOMBRE })).toBeVisible();
+	});
+
+	const cuerpoDeTarjeta = () => api.llamadasA('PATCH', `/tarjetas/${ID}`).at(-1)!.cuerpo;
+
+	test('con la empresa «Bajo el cargo» se ven su logo y su nombre', async ({ page }) => {
+		const espejo = page.locator('[data-espejo]');
+		await page.getByText('Bajo el cargo', { exact: true }).click();
+		await expect(page.getByText('Logo y nombre juntos, debajo de tu cargo.')).toBeVisible();
+		await expect(espejo.getByRole('img', { name: 'Logo de Clínica Los Andes' })).toBeVisible();
+		await expect(espejo.getByText('Clínica Los Andes')).toBeVisible();
+
+		await page.getByRole('button', { name: 'Guardar cambios' }).click();
+		await expect(aviso(page, 'Cambios guardados')).toBeVisible();
+		expect(cuerpoDeTarjeta()).toMatchObject({ nombre_empresa_posicion: 'abajo' });
+
+		// Sin logo, la posición de insignia explica qué falta
+		await page.getByRole('button', { name: 'Quitar Logo de la empresa' }).click();
+		await page.getByText('Insignia a la derecha', { exact: true }).click();
+		await expect(page.getByText(/Junto a la foto va tu logo/)).toBeVisible();
+	});
+
+	test('la barra de guardar solo aparece con cambios y permite descartarlos', async ({ page }) => {
+		const guardar = page.getByRole('button', { name: 'Guardar cambios' });
+		const cargo = page.getByLabel('Cargo', { exact: true });
+		const antes = await cargo.inputValue();
+		await expect(guardar).toHaveCount(0);
+
+		await cargo.fill('Otro cargo');
+		// Al alcance sin bajar hasta el final del formulario
+		await expect(guardar).toBeInViewport();
+		await page.getByRole('button', { name: 'Descartar' }).click();
+		await expect(cargo).toHaveValue(antes);
+		await expect(guardar).toHaveCount(0);
+		expect(api.llamadasA('PATCH', `/tarjetas/${ID}`)).toHaveLength(0);
+	});
+
+	test('cambia el título de una sección y la oculta desde la misma sección', async ({ page }) => {
+		await page.goto('/panel/mi-tarjeta?seccion=contacto');
+		await expect(page.getByText('Con el título «Contáctame».')).toBeVisible();
+		await page.getByRole('button', { name: 'Cambiar título' }).click();
+		await page.getByLabel('Título de la sección').fill('Escríbeme');
+		await page.getByRole('button', { name: 'Guardar título' }).click();
+		await expect(aviso(page, 'Título guardado')).toBeVisible();
+		await expect(page.getByText('Con el título «Escríbeme».')).toBeVisible();
+
+		await page.getByRole('switch', { name: 'Mostrar esta sección' }).click();
+		await expect(page.getByText('Sección oculta')).toBeVisible();
+		const { secciones } = cuerpoDeTarjeta() as {
+			secciones: { titulo: string | null; is_visible: boolean }[];
+		};
+		expect(secciones).toHaveLength(8);
+		expect(secciones.find((s) => s.titulo === 'Escríbeme')!.is_visible).toBe(false);
+	});
+
+	test('agrega una red solo pegando su enlace', async ({ page }) => {
+		await page.goto('/panel/mi-tarjeta?seccion=redes');
+		const campo = page.getByLabel('Pega el enlace de tu perfil');
+		const agregar = page.getByRole('button', { name: 'Agregar enlace' });
+
+		await campo.fill('mi-blog.example.com');
+		await agregar.click();
+		await expect(page.getByText(/No reconocemos esa red/)).toBeVisible();
+		expect(api.llamadasA('PATCH', `/tarjetas/${ID}`)).toHaveLength(0);
+
+		await campo.fill('tiktok.com/@ana.pediatra');
+		await agregar.click();
+		await expect(aviso(page, 'TikTok agregada')).toBeVisible();
+		await expect(campo).toHaveValue('');
+		const { redes } = cuerpoDeTarjeta() as { redes: Record<string, unknown>[] };
+		expect(redes).toHaveLength(4);
+		expect(redes[3]).toMatchObject({
+			red: 'tiktok',
+			url: 'https://tiktok.com/@ana.pediatra',
+			username: 'ana.pediatra'
+		});
+	});
+
+	test('pone el mismo horario en varios días de una vez', async ({ page }) => {
+		await page.goto('/panel/mi-tarjeta?seccion=ubicacion');
+		await page.getByRole('button', { name: 'Agregar ubicación' }).click();
+		const hoja = page.getByRole('dialog', { name: 'Agregar ubicación' });
+		await hoja.getByLabel('Dirección').fill('Calle Sucre 10');
+		// De lunes a viernes vienen elegidos: se suma el sábado
+		await hoja.getByRole('button', { name: 'Sábado', exact: true }).click();
+		await hoja.getByRole('button', { name: 'Atiendo en dos turnos' }).click();
+		await hoja.getByRole('button', { name: 'Poner este horario' }).click();
+		await expect(hoja.getByText('Lunes a sábado')).toBeVisible();
+
+		await hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
+		await expect(aviso(page, 'Ubicación agregada')).toBeVisible();
+		const { ubicaciones } = cuerpoDeTarjeta() as {
+			ubicaciones: { direccion: string; horarios: Record<string, unknown>[] }[];
+		};
+		const nueva = ubicaciones.at(-1)!;
+		expect(nueva.direccion).toBe('Calle Sucre 10');
+		expect(nueva.horarios).toHaveLength(12);
+		expect(nueva.horarios.slice(0, 2)).toMatchObject([
+			{ dia_semana: 1, hora_inicio: '09:00', hora_fin: '12:30' },
+			{ dia_semana: 1, hora_inicio: '15:00', hora_fin: '19:00' }
+		]);
+	});
+
+	test('abre solo el grupo de colores que quiere cambiar', async ({ page }) => {
+		await page.goto('/panel/mi-tarjeta?seccion=apariencia');
+		const fondo = page.getByRole('textbox', { name: 'Fondo general', exact: true });
+		await expect(fondo).toBeHidden();
+		await page.locator('summary', { hasText: 'Fondo' }).first().click();
+		await fondo.fill('#FAFAFA');
+		await page.getByRole('button', { name: 'Guardar apariencia' }).click();
+		await expect(aviso(page, 'Apariencia guardada')).toBeVisible();
+		expect(api.llamadasA('PATCH', `/tarjeta-themes/${ID}`).at(-1)!.cuerpo).toEqual({
+			color_fondo: '#FAFAFA'
+		});
+	});
+});
+
+test.describe('Guía para completar la tarjeta', () => {
+	test('dice qué falta y lleva a donde se carga', async ({ page }) => {
+		await apiFalsa(page);
+		await iniciarSesion(page, CUENTAS.nuevo);
+		const lateral = page.getByRole('complementary', { name: 'Partes de la tarjeta' });
+		await expect(lateral.getByText(/^\d de 9$/)).toBeVisible();
+		await lateral.getByText('Completa tu tarjeta').click();
+		await lateral.getByRole('link', { name: 'Preséntate en pocas líneas' }).click();
+		await expect(page).toHaveURL(/\?seccion=acerca$/);
+
+		await page.getByLabel('Tu presentación').fill('Atiendo en el centro de Cochabamba.');
+		await page.getByRole('button', { name: 'Guardar cambios' }).click();
+		await expect(aviso(page, 'Cambios guardados')).toBeVisible();
+		await expect(lateral.getByRole('link', { name: 'Preséntate en pocas líneas' })).toHaveCount(0);
 	});
 });
 

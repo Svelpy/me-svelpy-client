@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { AlertBox, Button, Input, Switch, TextArea } from '#lib/components/ui/index.ts';
+	import { AlertBox, Input, Switch, TextArea } from '#lib/components/ui/index.ts';
 	import { schemaDeRubro } from '#lib/config/rubros.config.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { construirJsonLd } from '#lib/utils/jsonLdTarjeta.ts';
@@ -76,10 +76,20 @@
 		];
 	});
 
+	function descartar() {
+		const guardado = editor.tarjeta.seo;
+		metaTitle = guardado.meta_title ?? '';
+		metaDescription = guardado.meta_description ?? '';
+		ogImage = guardado.og_image_url;
+		robotsIndex = guardado.robots_index;
+		estado.limpiar();
+	}
+
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
 		estado.enviar(tarjetaSeoSchema, seo, async (validos) => {
 			await editor.guardarSeo(validos);
+			descartar();
 			alert('success', 'SEO guardado');
 		});
 	}
@@ -88,6 +98,13 @@
 <EditorPanel
 	titulo="SEO y GEO"
 	descripcion="Cómo aparece tu tarjeta en Google y qué datos leen las inteligencias artificiales para recomendarte."
+	guardado={{
+		formulario: 'form-seo',
+		cambiado,
+		enviando: estado.enviando,
+		etiqueta: 'Guardar SEO',
+		descartar
+	}}
 >
 	<form id="form-seo" onsubmit={enviar} novalidate class="space-y-6">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
@@ -120,6 +137,7 @@
 			id="og-imagen"
 			label="Imagen al compartir"
 			tipo="og"
+			forma="enlace"
 			hint="Aparece cuando envías tu enlace por WhatsApp o redes. Ideal 1200 × 630. Vacía = tu foto de perfil."
 			bind:value={ogImage}
 		/>
@@ -159,13 +177,4 @@
 				class="mt-3 max-h-80 overflow-auto rounded-xl bg-light-one_d p-4 font-mono text-xs leading-relaxed dark:bg-dark-one_d">{jsonLd}</pre>
 		</details>
 	</section>
-
-	{#snippet pie()}
-		{#if cambiado}<span class="mr-auto text-sm text-light-two_d dark:text-dark-two_d">
-				Cambios sin guardar
-			</span>{/if}
-		<Button type="submit" form="form-seo" loading={estado.enviando} disabled={!cambiado}>
-			Guardar SEO
-		</Button>
-	{/snippet}
 </EditorPanel>

@@ -41,6 +41,7 @@
 		type PanelEditor
 	} from './estadoEditor.svelte.ts';
 	import EspejoTelefono from './espejoTelefono.svelte';
+	import ProgresoTarjeta from './progresoTarjeta.svelte';
 	import AcercaPane from './panes/acercaPane.svelte';
 	import AparienciaPane from './panes/aparienciaPane.svelte';
 	import CompartirPane from './panes/compartirPane.svelte';
@@ -218,6 +219,7 @@
 {/snippet}
 
 {#snippet indice()}
+	{#if modo === 'user'}<ProgresoTarjeta {enlace} class="mb-5 shrink-0" />{/if}
 	<SeccionesNav {activo} {enlace} />
 {/snippet}
 

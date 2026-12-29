@@ -3,6 +3,7 @@
 	import type { TarjetaUbicacionPublica } from '#lib/interfaces/index.ts';
 	import { comoLlegarUrl, mapsUrl } from '#lib/utils/contacto.ts';
 	import { diaSemanaDe, estadoApertura, resumenSemanal } from '#lib/utils/horarios.ts';
+	import { regionDe } from '#lib/utils/tarjeta.ts';
 	import MapaIlustrado from '../mapaIlustrado.svelte';
 	import TarjetaBoton from '../ui/tarjetaBoton.svelte';
 	import TarjetaSeccion from '../ui/tarjetaSeccion.svelte';
@@ -29,6 +30,7 @@
 		{#each ubicaciones as ubicacion (ubicacion.id)}
 			{@const estado = estadoApertura(ubicacion.horarios, ahora)}
 			{@const lugar = ubicacion.nombre ?? ubicacion.direccion}
+			{@const region = regionDe(ubicacion)}
 			<li class="overflow-hidden rounded-2xl border border-t-borde bg-t-superficie">
 				<a
 					href={mapsUrl(ubicacion)}
@@ -45,9 +47,8 @@
 							{ubicacion.nombre}
 						</h3>
 					{/if}
-					<p class="text-t-texto">
-						{ubicacion.direccion}{#if ubicacion.ciudad}, {ubicacion.ciudad}{/if}
-					</p>
+					<p class="text-t-texto">{ubicacion.direccion}</p>
+					{#if region}<p class="text-sm text-t-texto-sec">{region}</p>{/if}
 					{#if estado}
 						<p
 							class={[

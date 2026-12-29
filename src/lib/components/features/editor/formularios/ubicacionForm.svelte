@@ -10,6 +10,7 @@
 	} from '#lib/interfaces/index.ts';
 	import { extraerCoordenadas } from '#lib/utils/extraerCoordenadas.ts';
 	import { tarjetaUbicacionSchema } from '#lib/zod/tarjetaUbicacion.schema.ts';
+	import Desplegable from '../desplegable.svelte';
 	import { EstadoFormulario, numeroONull } from '../estadoFormulario.svelte.ts';
 	import HorariosEditor from './horariosEditor.svelte';
 
@@ -73,24 +74,22 @@
 
 <form {id} onsubmit={enviar} novalidate class="space-y-5">
 	{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
+	<Input
+		label="Nombre del lugar"
+		placeholder="Consultorio Norte"
+		maxlength={150}
+		bind:value={nombre}
+		error={estado.errores.nombre}
+	/>
+	<Input
+		label="Dirección"
+		icon={MapPinIcon}
+		required
+		maxlength={255}
+		bind:value={direccion}
+		error={estado.errores.direccion}
+	/>
 	<div class="grid gap-5 sm:grid-cols-2">
-		<Input
-			label="Nombre del lugar"
-			placeholder="Consultorio Norte"
-			maxlength={150}
-			bind:value={nombre}
-			error={estado.errores.nombre}
-		/>
-		<Input
-			label="Dirección"
-			icon={MapPinIcon}
-			required
-			maxlength={255}
-			bind:value={direccion}
-			error={estado.errores.direccion}
-		/>
-	</div>
-	<div class="grid gap-5 sm:grid-cols-3">
 		<Input label="Ciudad" maxlength={100} bind:value={ciudad} error={estado.errores.ciudad} />
 		<Input
 			label="Departamento"
@@ -99,7 +98,6 @@
 			bind:value={departamento}
 			error={estado.errores.departamento}
 		/>
-		<Input label="País" maxlength={100} bind:value={pais} error={estado.errores.pais} />
 	</div>
 	<datalist id={listaDepartamentos}>
 		{#each DEPARTAMENTOS_BOLIVIA as opcion (opcion)}<option value={opcion}></option>{/each}
@@ -115,21 +113,28 @@
 		onpaste={() => setTimeout(alCambiarMaps)}
 		error={estado.errores.maps_url}
 	/>
-	<div class="grid gap-5 sm:grid-cols-2">
-		<Input
-			label="Latitud"
-			inputmode="decimal"
-			placeholder="-17.783300"
-			bind:value={lat}
-			error={estado.errores.lat}
-		/>
-		<Input
-			label="Longitud"
-			inputmode="decimal"
-			placeholder="-63.182100"
-			bind:value={lng}
-			error={estado.errores.lng}
-		/>
-	</div>
+	<Desplegable
+		titulo="País y coordenadas"
+		resumen="{pais || 'Sin país'}, {lat && lng ? 'con coordenadas' : 'sin coordenadas'}"
+		forzarAbierto={!!(estado.errores.pais || estado.errores.lat || estado.errores.lng)}
+	>
+		<Input label="País" maxlength={100} bind:value={pais} error={estado.errores.pais} />
+		<div class="grid gap-5 sm:grid-cols-2">
+			<Input
+				label="Latitud"
+				inputmode="decimal"
+				placeholder="-17.783300"
+				bind:value={lat}
+				error={estado.errores.lat}
+			/>
+			<Input
+				label="Longitud"
+				inputmode="decimal"
+				placeholder="-63.182100"
+				bind:value={lng}
+				error={estado.errores.lng}
+			/>
+		</div>
+	</Desplegable>
 	<HorariosEditor bind:horarios errores={estado.errores} />
 </form>

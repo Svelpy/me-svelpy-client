@@ -3,6 +3,7 @@
 	import { AlertBox, Input, Switch, TextArea } from '#lib/components/ui/index.ts';
 	import type { TarjetaEducacion, TarjetaEducacionInput } from '#lib/interfaces/index.ts';
 	import { tarjetaEducacionSchema } from '#lib/zod/tarjetaFormacion.schema.ts';
+	import Desplegable from '../desplegable.svelte';
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
 
 	interface Props {
@@ -22,6 +23,9 @@
 	let isActual = $state(base?.is_actual ?? false);
 	let descripcion = $state(base?.descripcion ?? '');
 	const estado = new EstadoFormulario();
+	const resumenExtra = $derived(
+		[areaEstudio && 'área', descripcion && 'descripción'].filter(Boolean).join(' y ')
+	);
 
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
@@ -50,21 +54,13 @@
 		bind:value={institucion}
 		error={estado.errores.institucion}
 	/>
-	<div class="grid gap-5 sm:grid-cols-2">
-		<Input
-			label="Título obtenido"
-			placeholder="Licenciatura en…"
-			maxlength={200}
-			bind:value={titulo}
-			error={estado.errores.titulo}
-		/>
-		<Input
-			label="Área de estudio"
-			maxlength={200}
-			bind:value={areaEstudio}
-			error={estado.errores.area_estudio}
-		/>
-	</div>
+	<Input
+		label="Título obtenido"
+		placeholder="Licenciatura en…"
+		maxlength={200}
+		bind:value={titulo}
+		error={estado.errores.titulo}
+	/>
 	<div class="grid gap-5 sm:grid-cols-2">
 		<Input
 			label="Inicio"
@@ -81,12 +77,24 @@
 		/>
 	</div>
 	<Switch label="Lo sigo cursando" bind:checked={isActual} />
-	<TextArea
-		label="Descripción"
-		rows={3}
-		maxlength={1000}
-		contador
-		bind:value={descripcion}
-		error={estado.errores.descripcion}
-	/>
+	<Desplegable
+		titulo="Área de estudio y descripción"
+		resumen={resumenExtra ? `Con ${resumenExtra}` : 'Opcional'}
+		forzarAbierto={!!(estado.errores.area_estudio || estado.errores.descripcion)}
+	>
+		<Input
+			label="Área de estudio"
+			maxlength={200}
+			bind:value={areaEstudio}
+			error={estado.errores.area_estudio}
+		/>
+		<TextArea
+			label="Descripción"
+			rows={3}
+			maxlength={1000}
+			contador
+			bind:value={descripcion}
+			error={estado.errores.descripcion}
+		/>
+	</Desplegable>
 </form>

@@ -89,6 +89,7 @@
 		id="qr-pago"
 		label="QR de pago"
 		tipo="qr_pago"
+		entera
 		hint="El QR de cobro de tu banco. Suma el botón «Pagar con QR» a esta sección y se guarda al elegirlo."
 		value={editor.tarjeta.qr_pago_url}
 		onchange={guardarQr}

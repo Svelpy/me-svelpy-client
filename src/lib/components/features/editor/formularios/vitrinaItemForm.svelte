@@ -9,6 +9,7 @@
 	} from '#lib/interfaces/index.ts';
 	import { numeroDe, ordenar } from '#lib/utils/tarjeta.ts';
 	import { vitrinaItemSchema } from '#lib/zod/vitrina.schema.ts';
+	import Desplegable from '../desplegable.svelte';
 	import { EstadoFormulario, numeroONull } from '../estadoFormulario.svelte.ts';
 	import ImagenesItem from './imagenesItem.svelte';
 
@@ -75,6 +76,7 @@
 
 <form {id} onsubmit={enviar} novalidate class="space-y-5">
 	{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
+	<ImagenesItem bind:imagenes />
 	<Input
 		label="Título"
 		required
@@ -82,6 +84,28 @@
 		bind:value={titulo}
 		error={estado.errores.titulo}
 	/>
+	<div class={['grid gap-5', categorias.length > 0 && 'sm:grid-cols-2']}>
+		<Input
+			label="Precio ({vitrina.moneda})"
+			inputmode="decimal"
+			placeholder="Vacío = a consultar"
+			bind:value={precio}
+			error={estado.errores.precio}
+		/>
+		{#if categorias.length > 0}
+			<Select label="Categoría" bind:value={categoria} error={estado.errores.categoria_id}>
+				<option value="">Sin categoría</option>
+				{#each categorias as opcion (opcion.id)}<option value={opcion.id}>
+						{opcion.nombre}
+					</option>{/each}
+			</Select>
+		{/if}
+	</div>
+	{#if !vitrina.mostrar_precios}
+		<p class="text-xs text-light-two_d dark:text-dark-two_d">
+			Los precios están ocultos en tu vitrina: los visitantes verán «Precio a consultar».
+		</p>
+	{/if}
 	<TextArea
 		label="Descripción"
 		rows={3}
@@ -90,48 +114,6 @@
 		bind:value={descripcion}
 		error={estado.errores.descripcion}
 	/>
-	{#if categorias.length > 0}
-		<Select label="Categoría" bind:value={categoria} error={estado.errores.categoria_id}>
-			<option value="">Sin categoría</option>
-			{#each categorias as opcion (opcion.id)}<option value={opcion.id}>
-					{opcion.nombre}
-				</option>{/each}
-		</Select>
-	{/if}
-	<div class="grid gap-5 sm:grid-cols-3">
-		<Input
-			label="Precio ({vitrina.moneda})"
-			inputmode="decimal"
-			placeholder="Vacío = a consultar"
-			bind:value={precio}
-			error={estado.errores.precio}
-		/>
-		<Input
-			label="Precio anterior"
-			inputmode="decimal"
-			hint="Se muestra tachado."
-			bind:value={precioAnterior}
-			error={estado.errores.precio_anterior}
-		/>
-		<Input
-			label="Etiqueta del precio"
-			list={sugerencias}
-			placeholder="Desde, por mes…"
-			maxlength={50}
-			bind:value={precioEtiqueta}
-			error={estado.errores.precio_etiqueta}
-		/>
-	</div>
-	<datalist id={sugerencias}>
-		{#each ['Desde', 'por sesión', 'por mes', 'por persona', 'por hora'] as opcion (opcion)}<option
-				value={opcion}
-			></option>{/each}
-	</datalist>
-	{#if !vitrina.mostrar_precios}
-		<p class="text-xs text-light-two_d dark:text-dark-two_d">
-			Los precios están ocultos en tu vitrina: los visitantes verán «Precio a consultar».
-		</p>
-	{/if}
 	{#if nombresCampos.some(Boolean)}
 		<div class="grid gap-5 sm:grid-cols-2">
 			{#each nombresCampos as nombre, indice (indice)}
@@ -151,5 +133,35 @@
 		descripcion="Lleva la insignia «Destacado» en la vitrina."
 		bind:checked={destacado}
 	/>
-	<ImagenesItem bind:imagenes />
+	<Desplegable
+		titulo="Precio tachado y etiqueta"
+		resumen={[precioAnterior && `Antes ${precioAnterior}`, precioEtiqueta]
+			.filter(Boolean)
+			.join(', ') || 'Opcional'}
+		forzarAbierto={!!(estado.errores.precio_anterior || estado.errores.precio_etiqueta)}
+	>
+		<div class="grid gap-5 sm:grid-cols-2">
+			<Input
+				label="Precio anterior"
+				inputmode="decimal"
+				hint="Se muestra tachado."
+				bind:value={precioAnterior}
+				error={estado.errores.precio_anterior}
+			/>
+			<Input
+				label="Etiqueta del precio"
+				list={sugerencias}
+				placeholder="Desde, por mes…"
+				hint="Acompaña al precio: sin precio no se ve."
+				maxlength={50}
+				bind:value={precioEtiqueta}
+				error={estado.errores.precio_etiqueta}
+			/>
+		</div>
+		<datalist id={sugerencias}>
+			{#each ['Desde', 'por sesión', 'por mes', 'por persona', 'por hora'] as opcion (opcion)}<option
+					value={opcion}
+				></option>{/each}
+		</datalist>
+	</Desplegable>
 </form>
