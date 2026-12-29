@@ -163,6 +163,98 @@ describe('TarjetaVista', () => {
 		await expect.element(screen.getByText('Tarija, Bolivia')).toBeVisible();
 	});
 
+	it('ofrece arriba los accesos rápidos que la tarjeta tiene', async () => {
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({
+				ubicaciones: [
+					{
+						id: 'u1',
+						nombre: 'Consultorio',
+						direccion: 'Calle Sucre 10',
+						ciudad: 'Tarija',
+						departamento: null,
+						pais: 'Bolivia',
+						maps_url: null,
+						lat: null,
+						lng: null,
+						orden: 0,
+						horarios: []
+					}
+				] as never
+			})
+		});
+		const accesos = screen.getByRole('list', { name: 'Accesos rápidos' });
+		await expect
+			.element(accesos.getByRole('link', { name: 'Escribir por WhatsApp' }))
+			.toBeVisible();
+		await expect
+			.element(accesos.getByRole('link', { name: 'Llamar al +591 70000000' }))
+			.toHaveAttribute('href', 'tel:+59170000000');
+		await expect
+			.element(accesos.getByRole('link', { name: 'Cómo llegar en Google Maps' }))
+			.toBeVisible();
+		// Sin correo ni agenda, no se ofrecen
+		expect(accesos.getByRole('link').all()).toHaveLength(3);
+	});
+
+	it('sin la sección Contacto visible no ofrece accesos a sus datos', async () => {
+		const base = tarjetaDePrueba();
+		const screen = await render(TarjetaVista, {
+			tarjeta: { ...base, secciones: base.secciones.filter((s) => s.clave !== 'contacto') }
+		});
+		await expect
+			.element(screen.getByRole('list', { name: 'Accesos rápidos' }))
+			.not.toBeInTheDocument();
+	});
+
+	it('recorta una presentación larga y la abre con «Leer más»', async () => {
+		const texto = 'Atiendo a niños y adolescentes. '.repeat(15).trim();
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({ acerca_de_mi: texto })
+		});
+		const boton = screen.getByRole('button', { name: 'Leer más' });
+		await expect.element(boton).toHaveAttribute('aria-expanded', 'false');
+		await boton.click();
+		await expect
+			.element(screen.getByRole('button', { name: 'Leer menos' }))
+			.toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it('una presentación corta se lee entera, sin «Leer más»', async () => {
+		const screen = await render(TarjetaVista, { tarjeta: tarjetaDePrueba() });
+		await expect
+			.element(screen.getByText('Atiendo a niños y adolescentes en Santa Cruz.'))
+			.toBeVisible();
+		await expect.element(screen.getByRole('button', { name: 'Leer más' })).not.toBeInTheDocument();
+	});
+
+	it('con muchos ítems la vitrina muestra los primeros y el resto con «Ver todos»', async () => {
+		const base = tarjetaDePrueba();
+		const items = Array.from({ length: 6 }, (_, n) => ({
+			id: `i${n}`,
+			categoria_id: null,
+			titulo: `Servicio ${n + 1}`,
+			descripcion: null,
+			precio: null,
+			precio_anterior: null,
+			precio_etiqueta: null,
+			campo1: null,
+			campo2: null,
+			campo3: null,
+			campo4: null,
+			destacado: false,
+			imagenes: []
+		}));
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({ vitrina: { ...base.vitrina, items } as never })
+		});
+		await expect.element(screen.getByRole('heading', { name: 'Servicio 4' })).toBeVisible();
+		await expect.element(screen.getByRole('heading', { name: 'Servicio 5' })).not.toBeVisible();
+		await screen.getByRole('button', { name: 'Ver todos (6)' }).click();
+		await expect.element(screen.getByRole('heading', { name: 'Servicio 6' })).toBeVisible();
+		await expect.element(screen.getByRole('button', { name: 'Ver menos' })).toBeVisible();
+	});
+
 	it('entrega la paleta del profesional como variables del tema', async () => {
 		const screen = await render(TarjetaVista, { tarjeta: tarjetaDePrueba() });
 		const raiz = screen.getByTestId('tarjeta-vista');

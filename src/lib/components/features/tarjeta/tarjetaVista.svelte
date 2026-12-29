@@ -16,6 +16,7 @@
 	import { variablesTema } from '#lib/utils/temaTarjeta.ts';
 	import { urlPublicaTarjeta, urlQrTarjeta } from '#lib/utils/urlPublica.ts';
 	import GuardarContacto from './guardarContacto.svelte';
+	import AccesosRapidos from './accesosRapidos.svelte';
 	import AcercaSeccion from './secciones/acercaSeccion.svelte';
 	import CertificacionesSeccion from './secciones/certificacionesSeccion.svelte';
 	import ContactoSeccion from './secciones/contactoSeccion.svelte';
@@ -127,6 +128,7 @@
 			class="@4xl:sticky @4xl:top-12 @4xl:overflow-hidden @4xl:rounded-[1.75rem] @4xl:border @4xl:border-t-borde @4xl:bg-t-superficie @4xl:pb-7"
 		>
 			<TarjetaPortada {tarjeta} nivel={publica ? 'h1' : 'h2'} />
+			<AccesosRapidos {tarjeta} />
 			<GuardarContacto {tarjeta} {url} />
 		</div>
 

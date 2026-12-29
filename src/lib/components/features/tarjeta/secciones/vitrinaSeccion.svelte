@@ -19,7 +19,11 @@
 
 	let { titulo, vitrina, contactos }: Props = $props();
 
+	/** Cuántos ítems se ven antes de «Ver todos»: una lista larga cansa en el celular */
+	const VISIBLES_INICIO = 4;
+
 	let categoria = $state<string | null>(null);
+	let verTodos = $state(false);
 	let detalle = $state<VitrinaItemPublico | null>(null);
 	let imagenActiva = $state(0);
 
@@ -100,9 +104,15 @@
 	{/if}
 
 	<ul class="space-y-3">
-		{#each items as item (item.id)}
+		{#each items as item, indice (item.id)}
 			{@const imagen = item.imagenes[0]}
-			<li class="rounded-2xl border border-t-borde bg-t-superficie p-3">
+			<!-- Los recortados siguen en el HTML (buscadores), ocultos a la vista -->
+			<li
+				class={[
+					'rounded-2xl border border-t-borde bg-t-superficie p-3',
+					!verTodos && indice >= VISIBLES_INICIO && 'hidden'
+				]}
+			>
 				<div class="flex gap-3.5">
 					<button
 						type="button"
@@ -170,6 +180,17 @@
 			</li>
 		{/each}
 	</ul>
+	{#if items.length > VISIBLES_INICIO}
+		<TarjetaBoton
+			variante="contorno"
+			fullWidth
+			class="mt-3"
+			aria-expanded={verTodos}
+			onclick={() => (verTodos = !verTodos)}
+		>
+			{verTodos ? 'Ver menos' : `Ver todos (${items.length})`}
+		</TarjetaBoton>
+	{/if}
 </TarjetaSeccion>
 
 <TarjetaHoja

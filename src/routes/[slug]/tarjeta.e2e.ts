@@ -53,6 +53,23 @@ test.describe('Tarjeta pública', () => {
 		expect(nodos.find((n) => n['@type'] === 'FAQPage')!.mainEntity).toHaveLength(3);
 	});
 
+	test('arriba ofrece escribir, llamar y ver dónde atiende, sin bajar', async ({ page }) => {
+		await page.goto(`/${SLUG}`);
+		const accesos = page.getByRole('list', { name: 'Accesos rápidos' });
+		await expect(accesos).toBeInViewport();
+		await expect(accesos.getByRole('link', { name: 'Escribir por WhatsApp' })).toHaveAttribute(
+			'href',
+			/^https:\/\/wa\.me\/59170000001/
+		);
+		await expect(accesos.getByRole('link', { name: 'Llamar al +59170000001' })).toHaveAttribute(
+			'href',
+			'tel:+59170000001'
+		);
+		// Con varias sedes, lleva a la sección para elegir
+		await accesos.getByRole('link', { name: 'Ver dónde atiende' }).click();
+		await expect(page.locator('#ubicacion')).toBeInViewport();
+	});
+
 	test('muestra las secciones visibles en su orden, con sus títulos propios', async ({ page }) => {
 		await page.goto(`/${SLUG}`);
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
