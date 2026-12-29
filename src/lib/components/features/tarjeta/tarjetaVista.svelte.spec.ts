@@ -69,6 +69,62 @@ describe('TarjetaVista', () => {
 		expect(screen.container.querySelector('img[src$="logo.png"]')).toBeNull();
 	});
 
+	it('muestra la foto de presentación en «Acerca de mí», aun sin texto', async () => {
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({
+				acerca_de_mi: null,
+				photo_usuario_url: 'https://res.cloudinary.com/demo/presentacion.jpg'
+			})
+		});
+		await expect
+			.element(screen.getByRole('img', { name: 'Retrato de Dra. Lucía Prueba' }))
+			.toHaveAttribute('src', 'https://res.cloudinary.com/demo/presentacion.jpg');
+		await expect.element(screen.getByRole('heading', { name: 'Acerca de mí' })).toBeVisible();
+	});
+
+	it('muestra el rubro bajo el cargo y no lo repite si es lo mismo', async () => {
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({ cargo: 'Neonatóloga', rubro: 'Pediatría' })
+		});
+		await expect.element(screen.getByText('Neonatóloga', { exact: true })).toBeVisible();
+		await expect.element(screen.getByText('Pediatría', { exact: true })).toBeVisible();
+
+		await screen.rerender({
+			tarjeta: tarjetaDePrueba({ cargo: 'pediatría', rubro: 'Pediatría' })
+		});
+		await expect.element(screen.getByText('Pediatría', { exact: true })).not.toBeInTheDocument();
+	});
+
+	it('nombra la categoría de la vitrina aunque sea la única', async () => {
+		const base = tarjetaDePrueba();
+		const screen = await render(TarjetaVista, {
+			tarjeta: tarjetaDePrueba({
+				vitrina: {
+					...base.vitrina,
+					categorias: [{ id: 'k1', nombre: 'Consultas' }],
+					items: [
+						{
+							id: 'i1',
+							categoria_id: 'k1',
+							titulo: 'Control de niño sano',
+							descripcion: null,
+							precio: null,
+							precio_anterior: null,
+							precio_etiqueta: null,
+							campo1: null,
+							campo2: null,
+							campo3: null,
+							campo4: null,
+							destacado: false,
+							imagenes: []
+						}
+					]
+				} as never
+			})
+		});
+		await expect.element(screen.getByRole('button', { name: 'Consultas' })).toBeVisible();
+	});
+
 	it('muestra la descripción de una certificación y la región de una ubicación', async () => {
 		const screen = await render(TarjetaVista, {
 			tarjeta: tarjetaDePrueba({

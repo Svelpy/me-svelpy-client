@@ -31,6 +31,10 @@ test.describe('Panel del user', () => {
 		// Ni el slug (no lo cambia un user) ni las listas viajan con los datos
 		expect(patch.cuerpo).not.toHaveProperty('slug');
 		expect(patch.cuerpo).not.toHaveProperty('contactos');
+		// Lo que se edita en otras partes no viaja: llegaría como null y se borraría
+		for (const campo of ['acerca_de_mi', 'qr_pago_url', 'photo_usuario_url']) {
+			expect(patch.cuerpo).not.toHaveProperty(campo);
+		}
 
 		await page.reload();
 		await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('Pediatra y alergóloga');
@@ -242,6 +246,28 @@ test.describe('Editor: llenar los datos sin cansarse', () => {
 		};
 		expect(secciones).toHaveLength(8);
 		expect(secciones.find((s) => s.titulo === 'Escríbeme')!.is_visible).toBe(false);
+	});
+
+	test('la foto de presentación se carga en «Acerca de mí» y se ve en la tarjeta', async ({
+		page
+	}) => {
+		const retrato = page
+			.locator('[data-espejo]')
+			.getByRole('img', { name: `Retrato de ${NOMBRE}` });
+		await page.goto('/panel/mi-tarjeta?seccion=acerca');
+		await expect(retrato).toHaveCount(1);
+
+		await page.getByRole('button', { name: 'Quitar Foto de presentación' }).click();
+		await expect(retrato).toHaveCount(0);
+		await page.getByLabel('Foto de presentación').setInputFiles({
+			name: 'consultorio.png',
+			mimeType: 'image/png',
+			buffer: PNG_1X1
+		});
+		await expect(retrato).toHaveCount(1);
+		await page.getByRole('button', { name: 'Guardar cambios' }).click();
+		await expect(aviso(page, 'Cambios guardados')).toBeVisible();
+		expect(cuerpoDeTarjeta()).toMatchObject({ photo_usuario_url: expect.any(String) });
 	});
 
 	test('agrega una red solo pegando su enlace', async ({ page }) => {

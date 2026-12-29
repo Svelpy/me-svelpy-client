@@ -6,7 +6,7 @@
 	import { alert } from '#lib/utils/alert.ts';
 	import { canCambiarSlug } from '#lib/utils/rbac.utils.ts';
 	import { DOMINIO_PUBLICO } from '#lib/utils/urlPublica.ts';
-	import { tarjetaEditarSchema } from '#lib/zod/tarjeta.schema.ts';
+	import { tarjetaPerfilSchema } from '#lib/zod/tarjeta.schema.ts';
 	import CampoImagen from '../campoImagen.svelte';
 	import CampoEnlace from '../campoEnlace.svelte';
 	import EditorPanel from '../editorPanel.svelte';
@@ -31,8 +31,7 @@
 			slug: t.slug,
 			profile_url: t.profile_url,
 			cover_url: t.cover_url,
-			logo_empresa_url: t.logo_empresa_url,
-			photo_usuario_url: t.photo_usuario_url
+			logo_empresa_url: t.logo_empresa_url
 		};
 	}
 
@@ -52,8 +51,7 @@
 		nombre_empresa_posicion: campos.posicion,
 		profile_url: campos.profile_url,
 		cover_url: campos.cover_url,
-		logo_empresa_url: campos.logo_empresa_url,
-		photo_usuario_url: campos.photo_usuario_url
+		logo_empresa_url: campos.logo_empresa_url
 	});
 
 	const cambiado = $derived(
@@ -76,7 +74,7 @@
 
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
-		estado.enviar(tarjetaEditarSchema, { ...datos, slug: campos.slug }, async (validos) => {
+		estado.enviar(tarjetaPerfilSchema, { ...datos, slug: campos.slug }, async (validos) => {
 			const { slug: nuevoSlug, ...resto } = validos;
 			// Solo se envía el enlace si cambió (y solo los admins pueden cambiarlo)
 			const cambiaSlug = puedeCambiarSlug && nuevoSlug !== editor.tarjeta.slug;
@@ -98,7 +96,7 @@
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
 
 		<div class="@container">
-			<div class="grid grid-cols-2 gap-4 @lg:grid-cols-[minmax(0,1fr)_9rem_9rem]">
+			<div class="grid grid-cols-2 gap-4 @lg:grid-cols-[minmax(0,1fr)_9rem]">
 				<CampoImagen
 					id="portada"
 					label="Portada"
@@ -114,13 +112,6 @@
 					tipo="perfil"
 					hint="Tu cara al centro."
 					bind:value={campos.profile_url}
-				/>
-				<CampoImagen
-					id="foto-agenda"
-					label="Foto para la agenda"
-					tipo="agenda"
-					hint="Para quien guarde tu contacto. Vacía = la de perfil."
-					bind:value={campos.photo_usuario_url}
 				/>
 			</div>
 		</div>
@@ -166,7 +157,7 @@
 				/>
 				<RubroCombobox
 					bind:value={campos.rubro}
-					hint="Ayuda a Google a clasificarte. Se ve solo si no pones cargo."
+					hint="Se ve bajo tu cargo y ayuda a Google a clasificarte."
 					error={estado.errores.rubro}
 				/>
 			</div>

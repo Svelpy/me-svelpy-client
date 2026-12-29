@@ -9,7 +9,8 @@ import { AppError } from '#lib/services/error.service.ts';
 /** Lado más largo, en píxeles, según dónde se muestra */
 export const LADO_MAXIMO: Record<ImagenTipo, number> = {
 	perfil: 640,
-	agenda: 400,
+	// `photo_usuario_url`: se ve en «Acerca de mí»
+	agenda: 800,
 	portada: 1280,
 	logo: 400,
 	qr_pago: 640,

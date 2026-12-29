@@ -170,7 +170,7 @@
 			<h3 id="vcf-titulo" class="font-display text-base font-semibold">Contacto para la agenda</h3>
 			<p class="mt-1 max-w-[56ch] text-sm text-light-two_d dark:text-dark-two_d">
 				Es lo que se guarda cuando tocan «Guardar contacto»: nombre, cargo, empresa, teléfonos,
-				correos, dirección, redes y foto.
+				correos, direcciones, redes y foto de perfil.
 			</p>
 			<Button variant="secondary" size="sm" class="mt-4" onclick={descargarContacto}>
 				{#snippet leftIcon()}<AddressBookIcon class="size-4" />{/snippet}

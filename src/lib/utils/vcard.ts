@@ -43,11 +43,11 @@ function plegar(linea: string): string {
 	return partes.join('\r\n');
 }
 
-/** Foto que se guarda con el contacto: la de la agenda o, si falta, la de perfil */
+/** Foto que se guarda con el contacto: la de perfil o, si falta, la de presentación */
 export function fotoDeContacto(
 	tarjeta: Pick<DatosVCard, 'photo_usuario_url' | 'profile_url'>
 ): string | null {
-	return tarjeta.photo_usuario_url ?? tarjeta.profile_url ?? null;
+	return tarjeta.profile_url ?? tarjeta.photo_usuario_url ?? null;
 }
 
 export function generarVCard(
@@ -77,8 +77,7 @@ export function generarVCard(
 	});
 
 	// La tarjeta pública ya viene con lo visible y en orden
-	const [ubicacion] = tarjeta.ubicaciones;
-	if (ubicacion) {
+	for (const ubicacion of tarjeta.ubicaciones) {
 		const adr = [
 			'',
 			'',

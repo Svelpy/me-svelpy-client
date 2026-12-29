@@ -2,8 +2,8 @@
 	import { untrack } from 'svelte';
 	import { AlertBox, TextArea } from '#lib/components/ui/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
-	import { textoOpcional } from '#lib/zod/common.ts';
-	import { z } from 'zod';
+	import { tarjetaDatosSchema } from '#lib/zod/tarjeta.schema.ts';
+	import CampoImagen from '../campoImagen.svelte';
 	import EditorPanel from '../editorPanel.svelte';
 	import { getEditor } from '../estadoEditor.svelte.ts';
 	import { EstadoFormulario } from '../estadoFormulario.svelte.ts';
@@ -11,27 +11,36 @@
 
 	const editor = getEditor();
 	let texto = $state(untrack(() => editor.tarjeta.acerca_de_mi ?? ''));
+	let foto = $state(untrack(() => editor.tarjeta.photo_usuario_url));
 	const estado = new EstadoFormulario();
-	const esquema = z.object({ acerca_de_mi: textoOpcional('El texto', 1500) });
+	const esquema = tarjetaDatosSchema.pick({ acerca_de_mi: true, photo_usuario_url: true });
 
-	const valor = $derived(texto.trim() || null);
-	const cambiado = $derived(valor !== editor.tarjeta.acerca_de_mi);
+	const datos = $derived({ acerca_de_mi: texto.trim() || null, photo_usuario_url: foto });
+	const cambiado = $derived(
+		datos.acerca_de_mi !== editor.tarjeta.acerca_de_mi ||
+			datos.photo_usuario_url !== editor.tarjeta.photo_usuario_url
+	);
 
 	$effect(() => {
-		editor.previsualizar(cambiado ? { acerca_de_mi: valor } : null, cambiado);
+		editor.previsualizar(cambiado ? datos : null, cambiado);
 	});
 	$effect(() => () => editor.previsualizar(null, false));
 
-	function descartar() {
+	function leerGuardado() {
 		texto = editor.tarjeta.acerca_de_mi ?? '';
+		foto = editor.tarjeta.photo_usuario_url;
+	}
+
+	function descartar() {
+		leerGuardado();
 		estado.limpiar();
 	}
 
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
-		estado.enviar(esquema, { acerca_de_mi: texto }, async (validos) => {
+		estado.enviar(esquema, datos, async (validos) => {
 			await editor.guardarDatos(validos);
-			texto = editor.tarjeta.acerca_de_mi ?? '';
+			leerGuardado();
 			alert('success', 'Cambios guardados');
 		});
 	}
@@ -45,6 +54,14 @@
 	<TituloSeccion clave="acerca" />
 	<form id="form-acerca" onsubmit={enviar} novalidate class="mt-6 space-y-4">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
+		<CampoImagen
+			id="foto-presentacion"
+			label="Foto de presentación"
+			tipo="agenda"
+			hint="Acompaña tu texto en la tarjeta. Puede ser tuya trabajando o en tu consultorio."
+			bind:value={foto}
+			error={estado.errores.photo_usuario_url}
+		/>
 		<TextArea
 			label="Tu presentación"
 			rows={8}

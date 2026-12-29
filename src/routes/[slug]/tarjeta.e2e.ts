@@ -74,7 +74,13 @@ test.describe('Tarjeta pública', () => {
 	test('guarda el contacto en un .vcf con sus datos', async ({ page }) => {
 		await page.goto(`/${SLUG}`);
 		const descarga = page.waitForEvent('download');
+		// La foto del contacto es la de perfil, no la de presentación
+		const foto = page.waitForRequest(
+			(peticion) =>
+				peticion.resourceType() === 'fetch' && /\/(perfil|foto)\.jpg/.test(peticion.url())
+		);
 		await page.getByRole('button', { name: /Guardar contacto/ }).click();
+		expect((await foto).url()).toContain('/perfil.jpg');
 		const archivo = await descarga;
 		expect(archivo.suggestedFilename()).toBe(`${SLUG}.vcf`);
 
@@ -83,7 +89,18 @@ test.describe('Tarjeta pública', () => {
 		expect(vcf).toContain(`FN:${NOMBRE}`);
 		expect(vcf).toContain('TEL;TYPE=CELL,VOICE,PREF:+59170000001');
 		expect(vcf).toContain('EMAIL;TYPE=INTERNET,PREF:consultas@draanaperez.com');
+		expect(vcf.match(/^ADR;/gm)).toHaveLength(TARJETA_PUBLICA.ubicaciones.length);
+		expect(vcf).toMatch(/^PHOTO;/m);
 		expect(vcf.trimEnd()).toMatch(/END:VCARD$/);
+	});
+
+	test('muestra también la foto de presentación y el rubro', async ({ page }) => {
+		await page.goto(`/${SLUG}`);
+		await expect(page.getByRole('img', { name: `Retrato de ${NOMBRE}` })).toHaveAttribute(
+			'src',
+			TARJETA_PUBLICA.photo_usuario_url!
+		);
+		await expect(page.getByRole('banner').getByText(TARJETA_PUBLICA.rubro)).toBeVisible();
 	});
 
 	test('una dirección que no existe muestra una página amable (404)', async ({ page }) => {

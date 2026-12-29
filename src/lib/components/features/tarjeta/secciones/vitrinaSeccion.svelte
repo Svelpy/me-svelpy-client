@@ -75,7 +75,7 @@
 {/snippet}
 
 <TarjetaSeccion id="vitrina" {titulo}>
-	{#if categorias.length > 1}
+	{#if categorias.length > 0}
 		<div
 			class="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1"
 			role="group"

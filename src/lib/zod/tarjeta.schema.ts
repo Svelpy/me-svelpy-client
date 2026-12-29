@@ -28,15 +28,31 @@ export const tarjetaDatosSchema = z.object({
 	nombre_empresa: textoOpcional('La empresa', 200),
 	acerca_de_mi: textoOpcional('El texto', 1500),
 	profile_url: urlImagenOpcional('La foto de perfil'),
-	photo_usuario_url: urlImagenOpcional('La foto para la agenda'),
+	photo_usuario_url: urlImagenOpcional('La foto de presentación'),
 	logo_empresa_url: urlImagenOpcional('El logo'),
 	cover_url: urlImagenOpcional('La portada'),
 	qr_pago_url: urlImagenOpcional('El QR de pago'),
 	nombre_empresa_posicion: z.enum(NOMBRE_EMPRESA_POSICIONES).optional()
 });
 
-/** `PATCH /tarjetas/{id}` con los datos de la tarjeta (el slug solo lo cambian los admins) */
-export const tarjetaEditarSchema = tarjetaDatosSchema.extend({ slug: slugSchema });
+/**
+ * `PATCH /tarjetas/{id}` desde «Perfil» (el slug solo lo cambian los admins). Lleva únicamente los
+ * campos de ese formulario: un campo opcional ausente sale como null y borraría lo guardado.
+ */
+export const tarjetaPerfilSchema = tarjetaDatosSchema
+	.pick({
+		rubro: true,
+		prefijo: true,
+		nombres: true,
+		apellidos: true,
+		cargo: true,
+		nombre_empresa: true,
+		nombre_empresa_posicion: true,
+		profile_url: true,
+		cover_url: true,
+		logo_empresa_url: true
+	})
+	.extend({ slug: slugSchema });
 
 /** Lo mínimo para empezar: lo que pide el registro (`TarjetaRegistro`) y "Crear tarjeta" */
 export const tarjetaMinimaSchema = z.object({

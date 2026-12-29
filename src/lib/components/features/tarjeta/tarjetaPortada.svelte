@@ -23,6 +23,10 @@
 	let { tarjeta, nivel = 'h1' }: Props = $props();
 
 	const nombre = $derived(nombreCompleto(tarjeta));
+	// El rubro va bajo el cargo; sin cargo, ocupa su lugar
+	const rubroAparte = $derived(
+		!!tarjeta.cargo && tarjeta.cargo.trim().toLowerCase() !== tarjeta.rubro.trim().toLowerCase()
+	);
 	const posicion = $derived(tarjeta.nombre_empresa_posicion);
 	const empresa = $derived(tarjeta.nombre_empresa);
 	const logo = $derived(tarjeta.logo_empresa_url);
@@ -100,6 +104,7 @@
 			{nombre}
 		</svelte:element>
 		<p class="mt-1.5 text-[1.0625rem] text-t-texto">{tarjeta.cargo ?? tarjeta.rubro}</p>
+		{#if rubroAparte}<p class="text-sm text-t-texto-sec">{tarjeta.rubro}</p>{/if}
 		{#if empresaBajoCargo}
 			<p
 				class={[

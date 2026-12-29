@@ -17,6 +17,19 @@ describe('generarVCard', () => {
 		expect(vcf.endsWith('END:VCARD\r\n')).toBe(true);
 	});
 
+	it('guarda todas las direcciones de la tarjeta', () => {
+		const lugar = (direccion: string) => ({ direccion, ciudad: 'Tarija', horarios: [] });
+		const vcf = generarVCard(
+			tarjetaDePrueba({ ubicaciones: [lugar('Calle Sucre 10'), lugar('Av. Cívica 25')] as never }),
+			URL_TARJETA
+		);
+		const direcciones = vcf.split('\r\n').filter((linea) => linea.startsWith('ADR'));
+		expect(direcciones).toEqual([
+			'ADR;TYPE=WORK:;;Calle Sucre 10;Tarija;;;',
+			'ADR;TYPE=WORK:;;Av. Cívica 25;Tarija;;;'
+		]);
+	});
+
 	it('escapa comas, punto y coma y saltos de línea', () => {
 		const vcf = generarVCard(
 			tarjetaDePrueba({ acerca_de_mi: 'Niños, adolescentes; y familias.\nCon cita.' }),
@@ -56,16 +69,16 @@ describe('generarVCard', () => {
 });
 
 describe('fotoDeContacto', () => {
-	it('prefiere la foto para la agenda y, si falta, usa la de perfil', () => {
+	it('usa la foto de perfil y, si falta, la de presentación', () => {
 		expect(
 			fotoDeContacto({
 				photo_usuario_url: 'https://a.test/agenda.jpg',
 				profile_url: 'https://a.test/perfil.jpg'
 			})
-		).toBe('https://a.test/agenda.jpg');
-		expect(
-			fotoDeContacto({ photo_usuario_url: null, profile_url: 'https://a.test/perfil.jpg' })
 		).toBe('https://a.test/perfil.jpg');
+		expect(
+			fotoDeContacto({ photo_usuario_url: 'https://a.test/agenda.jpg', profile_url: null })
+		).toBe('https://a.test/agenda.jpg');
 		expect(fotoDeContacto({ photo_usuario_url: null, profile_url: null })).toBeNull();
 	});
 });

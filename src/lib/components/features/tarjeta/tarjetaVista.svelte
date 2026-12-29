@@ -55,7 +55,7 @@
 	function tieneContenido(clave: SeccionClave): boolean {
 		switch (clave) {
 			case 'acerca':
-				return !!tarjeta.acerca_de_mi?.trim();
+				return !!tarjeta.acerca_de_mi?.trim() || !!tarjeta.photo_usuario_url;
 			case 'contacto':
 				return tarjeta.contactos.length > 0 || !!agenda || !!tarjeta.qr_pago_url;
 			case 'vitrina':
@@ -138,7 +138,12 @@
 				{#if tieneContenido(seccion.clave)}
 					{@const titulo = tituloSeccion(seccion)}
 					{#if seccion.clave === 'acerca'}
-						<AcercaSeccion {titulo} texto={tarjeta.acerca_de_mi ?? ''} />
+						<AcercaSeccion
+							{titulo}
+							texto={tarjeta.acerca_de_mi?.trim() ?? ''}
+							foto={tarjeta.photo_usuario_url}
+							nombre={nombreCompleto(tarjeta)}
+						/>
 					{:else if seccion.clave === 'vitrina'}
 						<VitrinaSeccion {titulo} vitrina={tarjeta.vitrina} contactos={tarjeta.contactos} />
 					{:else if seccion.clave === 'ubicacion'}
