@@ -16,6 +16,8 @@
 		disabled?: boolean;
 		onclick?: (event: MouseEvent) => void;
 		'aria-label'?: string;
+		/** Para botones que muestran u ocultan contenido */
+		'aria-expanded'?: boolean;
 		class?: string;
 	}
 
@@ -30,6 +32,7 @@
 		disabled = false,
 		onclick,
 		'aria-label': ariaLabel,
+		'aria-expanded': ariaExpanded,
 		class: className
 	}: Props = $props();
 
@@ -69,7 +72,14 @@
 		{@render children()}
 	</a>
 {:else}
-	<button type="button" {onclick} {disabled} aria-label={ariaLabel} class={clases}>
+	<button
+		type="button"
+		{onclick}
+		{disabled}
+		aria-label={ariaLabel}
+		aria-expanded={ariaExpanded}
+		class={clases}
+	>
 		{#if Icono}<Icono class="size-5 shrink-0" />{/if}
 		{@render children()}
 	</button>
