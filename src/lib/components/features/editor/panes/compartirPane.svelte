@@ -23,7 +23,7 @@
 	import { getEditor } from '../estadoEditor.svelte.ts';
 
 	interface Props {
-		/** El botón de publicar del editor */
+		/** El botón de publicar del editor (en borrador) */
 		publicar: Snippet<['sm' | 'md']>;
 	}
 
@@ -99,22 +99,22 @@
 				cuenta={editor.cuenta}
 				slug={tarjeta.slug}
 			/>
-		{:else if editor.modo === 'user'}
-			<!-- El user con plan pago no tiene botón de publicar en la barra: se decide aquí -->
-			<AlertBox variant="success" title="Tu tarjeta está publicada">
-				Cualquiera con tu enlace o tu QR la ve.
-				{#snippet accion()}{@render publicar('sm')}{/snippet}
-			</AlertBox>
 		{/if}
+		<!--
+			Publicada no hace falta aviso: el estado se ve arriba y desde ahí se pasa a borrador. Aquí
+			solo se comparte.
+		-->
 
 		<section aria-labelledby="enlace-titulo">
 			<h3 id="enlace-titulo" class="font-display text-base font-semibold">Enlace</h3>
 			<div
 				class="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-light-four/40 p-3 dark:border-dark-one_d"
 			>
+				<!-- Sin estado: ya se ve en la barra (y en borrador, en el aviso de arriba) -->
 				<EnlacePublico
 					slug={tarjeta.slug}
 					publicada={tarjeta.is_public}
+					sinEstado
 					class="min-w-0 flex-1 basis-60"
 				/>
 				<Button

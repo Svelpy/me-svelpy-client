@@ -153,15 +153,28 @@ test.describe('Panel del user', () => {
 		expect(secciones.filter((s) => !s.is_visible)).toHaveLength(2);
 	});
 
-	test('con Pro no ve publicar en la barra: lo decide desde Compartir', async ({ page }) => {
+	test('con Pro publica o pasa a borrador desde su estado, no desde Compartir', async ({
+		page
+	}) => {
 		const lateral = page.getByRole('complementary', { name: 'Partes de la tarjeta' });
 		await expect(lateral.getByText('Publicada', { exact: true })).toBeVisible();
 		await expect(lateral.getByText('Plan Pro', { exact: true })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Publicar tarjeta' })).toHaveCount(0);
 
+		// Publicada, Compartir es solo compartir: sin aviso ni botón de pasar a borrador
 		await lateral.getByRole('link', { name: 'Compartir' }).click();
-		await page.getByRole('button', { name: 'Pasar a borrador' }).click();
+		await expect(page.getByRole('heading', { name: 'Compartir' })).toBeVisible();
+		await expect(page.getByText('Tu tarjeta está publicada')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Pasar a borrador' })).toHaveCount(0);
+
+		await lateral.getByRole('button', { name: /Publicada/ }).click();
+		await page.getByRole('menuitem', { name: 'Pasar a borrador' }).click();
+		const confirmar = page.getByRole('alertdialog', { name: '¿Pasar tu tarjeta a borrador?' });
+		await confirmar.getByRole('button', { name: 'Pasar a borrador' }).click();
 		await expect(aviso(page, 'La tarjeta pasó a borrador')).toBeVisible();
+
+		// En borrador, Compartir invita a publicar
+		await expect(page.getByText('Tu tarjeta está en borrador')).toBeVisible();
 		await page.getByRole('button', { name: 'Publicar tarjeta' }).click();
 		await expect(aviso(page, 'Tarjeta publicada')).toBeVisible();
 		expect(api.llamadasA('POST', `/tarjetas/${ID}/despublicar`)).toHaveLength(1);
@@ -465,5 +478,34 @@ test.describe('Editor en el celular', () => {
 		expect(desborda).toBe(false);
 		await vista.getByRole('button', { name: 'Cerrar la vista previa' }).click();
 		await expect(vista).toBeHidden();
+	});
+});
+
+test.describe('Compartir en el celular', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('publicada, el estado de la barra pasa a borrador; Compartir no lo repite', async ({
+		page
+	}) => {
+		const api = await apiFalsa(page);
+		await iniciarSesion(page, CUENTAS.ana);
+		await page.goto('/panel/mi-tarjeta?seccion=compartir');
+		await expect(page.getByRole('heading', { level: 2, name: 'Compartir' })).toBeVisible();
+		await expect(page.getByText('Tu tarjeta está publicada')).toHaveCount(0);
+		// El estado se ve una sola vez: en la barra (la caja del enlace ya no lo repite)
+		await expect(
+			page.getByText('Publicada', { exact: true }).filter({ visible: true })
+		).toHaveCount(1);
+
+		await page.getByRole('button', { name: /Publicada/ }).click();
+		const menu = page.getByRole('menu', { name: 'Visibilidad de tu tarjeta' });
+		await expect(menu).toBeInViewport({ ratio: 1 });
+		await menu.getByRole('menuitem', { name: 'Pasar a borrador' }).click();
+		await page
+			.getByRole('alertdialog', { name: '¿Pasar tu tarjeta a borrador?' })
+			.getByRole('button', { name: 'Pasar a borrador' })
+			.click();
+		await expect(aviso(page, 'La tarjeta pasó a borrador')).toBeVisible();
+		expect(api.llamadasA('POST', `/tarjetas/${ID}/despublicar`)).toHaveLength(1);
 	});
 });
