@@ -13,6 +13,7 @@
 	import { can } from '#lib/utils/rbac.utils.ts';
 	import { nombreCompleto } from '#lib/utils/tarjeta.ts';
 	import type { PageProps } from './$types';
+	import { cargarTarjetaYCuenta } from './cargar';
 
 	let { data }: PageProps = $props();
 
@@ -55,6 +56,7 @@
 				{cuenta}
 				modo="admin"
 				base={resolve('/panel/tarjetas/[id]', { id: tarjeta.id })}
+				recargar={() => cargarTarjetaYCuenta(tarjeta.id)}
 			>
 				{#snippet encabezado()}
 					<p class="mt-2 text-sm text-light-two_d dark:text-dark-two_d">

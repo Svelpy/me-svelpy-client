@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { rebasar, soloCambios } from '#lib/utils/cambios.ts';
 	import { AlertBox, Input, Select, Switch } from '#lib/components/ui/index.ts';
 	import { MONEDAS } from '#lib/constants/data.ts';
 	import { BuildindStoreIcon, PhotoIcon, TagIcon } from '#lib/icons/outline/index.ts';
@@ -41,6 +42,17 @@
 	}
 
 	let config = $state(untrack(desdeTarjeta));
+	/** Lo guardado cuando se cargó el formulario: lo distinto es lo que el usuario tocó */
+	let base = untrack(desdeTarjeta);
+
+	// Llegó la tarjeta del servidor (otra pestaña u otro dispositivo): lo no tocado toma lo nuevo
+	$effect(() => {
+		const fresco = desdeTarjeta();
+		untrack(() => {
+			config = rebasar(config, base, fresco);
+			base = fresco;
+		});
+	});
 	const estado = new EstadoFormulario();
 
 	const datos = $derived({
@@ -83,7 +95,8 @@
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
 		estado.enviar(vitrinaSchema, datos, async (validos) => {
-			await editor.guardarVitrina(validos);
+			// Solo viaja lo que cambió
+			await editor.guardarVitrina(soloCambios(validos, editor.tarjeta.vitrina));
 			editor.previsualizar(null, false);
 			config = desdeTarjeta();
 			alert('success', 'Vitrina guardada');

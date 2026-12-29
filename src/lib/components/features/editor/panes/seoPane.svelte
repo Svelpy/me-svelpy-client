@@ -3,6 +3,7 @@
 	import { AlertBox, Input, TextArea } from '#lib/components/ui/index.ts';
 	import { schemaDeRubro } from '#lib/config/rubros.config.ts';
 	import { alert } from '#lib/utils/alert.ts';
+	import { rebasar, soloCambios } from '#lib/utils/cambios.ts';
 	import { construirJsonLd } from '#lib/utils/jsonLdTarjeta.ts';
 	import { descripcionSeoTarjeta, tituloSeoTarjeta } from '#lib/utils/seoTarjeta.ts';
 	import { urlPublicaTarjeta } from '#lib/utils/urlPublica.ts';
@@ -14,16 +15,32 @@
 	import VistaSerp from '../vistaSerp.svelte';
 
 	const editor = getEditor();
-	const inicial = untrack(() => editor.tarjeta.seo);
-	let metaTitle = $state(inicial.meta_title ?? '');
-	let metaDescription = $state(inicial.meta_description ?? '');
-	let ogImage = $state(inicial.og_image_url);
+
+	/** El formulario tal como está guardado */
+	const desdeTarjeta = () => ({
+		metaTitle: editor.tarjeta.seo.meta_title ?? '',
+		metaDescription: editor.tarjeta.seo.meta_description ?? '',
+		ogImage: editor.tarjeta.seo.og_image_url
+	});
+
+	let campos = $state(untrack(desdeTarjeta));
+	/** Lo guardado cuando se cargó el formulario: lo distinto es lo que el usuario tocó */
+	let base = untrack(desdeTarjeta);
 	const estado = new EstadoFormulario();
 
+	// Llegó la tarjeta del servidor (otra pestaña u otro dispositivo): lo no tocado toma lo nuevo
+	$effect(() => {
+		const fresco = desdeTarjeta();
+		untrack(() => {
+			campos = rebasar(campos, base, fresco);
+			base = fresco;
+		});
+	});
+
 	const seo = $derived({
-		meta_title: metaTitle.trim() || null,
-		meta_description: metaDescription.trim() || null,
-		og_image_url: ogImage,
+		meta_title: campos.metaTitle.trim() || null,
+		meta_description: campos.metaDescription.trim() || null,
+		og_image_url: campos.ogImage,
 		// Toda tarjeta publicada sale en los buscadores: no es una opción
 		robots_index: true
 	});
@@ -74,17 +91,15 @@
 	});
 
 	function descartar() {
-		const guardado = editor.tarjeta.seo;
-		metaTitle = guardado.meta_title ?? '';
-		metaDescription = guardado.meta_description ?? '';
-		ogImage = guardado.og_image_url;
+		campos = desdeTarjeta();
 		estado.limpiar();
 	}
 
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
 		estado.enviar(tarjetaSeoSchema, seo, async (validos) => {
-			await editor.guardarSeo(validos);
+			// Solo viaja lo que cambió
+			await editor.guardarSeo(soloCambios(validos, editor.tarjeta.seo));
 			descartar();
 			alert('success', 'SEO guardado');
 		});
@@ -115,7 +130,7 @@
 			hint="Vacío = lo armamos con tu nombre, cargo y ciudad."
 			maxlength={70}
 			contador
-			bind:value={metaTitle}
+			bind:value={campos.metaTitle}
 			error={estado.errores.meta_title}
 		/>
 		<TextArea
@@ -125,7 +140,7 @@
 			rows={3}
 			maxlength={160}
 			contador
-			bind:value={metaDescription}
+			bind:value={campos.metaDescription}
 			error={estado.errores.meta_description}
 		/>
 		<CampoImagen
@@ -134,7 +149,7 @@
 			tipo="og"
 			forma="enlace"
 			hint="Aparece cuando envías tu enlace por WhatsApp o redes. Ideal 1200 × 630. Vacía = tu foto de perfil."
-			bind:value={ogImage}
+			bind:value={campos.ogImage}
 		/>
 	</form>
 

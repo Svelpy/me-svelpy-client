@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -38,7 +38,8 @@
 		EditorTarjeta,
 		PANELES_TARJETA,
 		setEditor,
-		type PanelEditor
+		type PanelEditor,
+		type TarjetaYCuenta
 	} from './estadoEditor.svelte.ts';
 	import EspejoTelefono from './espejoTelefono.svelte';
 	import ProgresoTarjeta from './progresoTarjeta.svelte';
@@ -64,6 +65,12 @@
 		base: ResolvedPathname;
 		/** Cada vez que se guarda algo (el user sincroniza su sesión) */
 		onActualizada?: (tarjeta: TarjetaCompleta) => void;
+		/**
+		 * Pide al servidor la tarjeta y su dueño. Lo que recibe el editor puede estar viejo (se cargó
+		 * al entrar, o se guardó desde otra pestaña u otro dispositivo): se vuelve a pedir al abrirlo
+		 * y al volver a la pestaña.
+		 */
+		recargar?: () => Promise<TarjetaYCuenta>;
 		/** Bajo el nombre (p. ej. la cuenta dueña, para los admins) */
 		encabezado?: Snippet;
 		/** Junto a "Publicar" (p. ej. eliminar, para el superadmin) */
@@ -77,6 +84,7 @@
 		modo,
 		base,
 		onActualizada,
+		recargar,
 		encabezado,
 		acciones,
 		class: className
@@ -87,9 +95,27 @@
 			untrack(() => tarjeta),
 			untrack(() => cuenta),
 			untrack(() => modo),
-			(actual) => onActualizada?.(actual)
+			(actual) => onActualizada?.(actual),
+			untrack(() => recargar)
 		)
 	);
+
+	// Si falla (sin red, por ejemplo) se sigue con lo que hay; el próximo regreso lo reintenta
+	const traerFresco = (espera?: number) => editor.recargar(espera).catch(() => {});
+
+	onMount(() => {
+		traerFresco(0);
+		const alVolver = () => {
+			if (document.visibilityState === 'visible') traerFresco();
+		};
+		const alEnfocar = () => traerFresco();
+		document.addEventListener('visibilitychange', alVolver);
+		window.addEventListener('focus', alEnfocar);
+		return () => {
+			document.removeEventListener('visibilitychange', alVolver);
+			window.removeEventListener('focus', alEnfocar);
+		};
+	});
 
 	const PANELES = new Set<string>([...PANELES_TARJETA, ...SECCIONES_ORDEN_POR_DEFECTO]);
 	const parametro = $derived(page.url.searchParams.get('seccion'));

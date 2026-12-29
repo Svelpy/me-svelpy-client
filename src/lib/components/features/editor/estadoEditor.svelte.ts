@@ -124,6 +124,15 @@ function segunIds<T extends { id: string }>(lista: T[], ids: string[]): T[] {
 	return ids.map((id) => porId.get(id)).filter((elemento): elemento is T => !!elemento);
 }
 
+/** Lo que trae una recarga: la tarjeta completa y su dueño */
+export interface TarjetaYCuenta {
+	tarjeta: TarjetaCompleta;
+	cuenta: UsuarioDetalle;
+}
+
+/** Entre dos recargas al volver a la pestaña (cambiar de ventana y volver no pide de nuevo) */
+export const RECARGA_MINIMA_MS = 5000;
+
 /**
  * Estado del editor de una tarjeta. Lo comparten el user (su tarjeta) y los admins (cualquiera):
  * - `tarjeta`: lo guardado (la última respuesta del servidor).
@@ -150,18 +159,37 @@ export class EditorTarjeta {
 
 	readonly modo: 'user' | 'admin';
 	private readonly alCambiar: (tarjeta: TarjetaCompleta) => void;
+	private readonly cargar?: () => Promise<TarjetaYCuenta>;
 	private cola: Promise<unknown> = Promise.resolve();
+	private ultimaRecarga = 0;
 
 	constructor(
 		inicial: TarjetaCompleta,
 		cuenta: UsuarioDetalle,
 		modo: 'user' | 'admin',
-		alCambiar: (tarjeta: TarjetaCompleta) => void = () => {}
+		alCambiar: (tarjeta: TarjetaCompleta) => void = () => {},
+		cargar?: () => Promise<TarjetaYCuenta>
 	) {
 		this.tarjeta = inicial;
 		this.cuenta = cuenta;
 		this.modo = modo;
 		this.alCambiar = alCambiar;
+		this.cargar = cargar;
+	}
+
+	/**
+	 * El servidor manda: lo que llegó al entrar (o desde otra pestaña u otro dispositivo) puede estar
+	 * viejo. Se vuelve a pedir al abrir el editor y al volver a la pestaña, en cola con las
+	 * escrituras (así trae también lo recién guardado), y como mucho una vez cada `espera` ms. Los
+	 * paneles abiertos conservan lo que el usuario escribió y toman lo demás de aquí.
+	 */
+	async recargar(espera = RECARGA_MINIMA_MS): Promise<void> {
+		const cargar = this.cargar;
+		if (!cargar || Date.now() - this.ultimaRecarga < espera) return;
+		this.ultimaRecarga = Date.now();
+		const { tarjeta, cuenta } = await this.encolar(cargar);
+		this.cuenta = cuenta;
+		this.actualizar(tarjeta);
 	}
 
 	/** Aplica lo que devolvió el servidor (no toca el borrador del panel abierto) */

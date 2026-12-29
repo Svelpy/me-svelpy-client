@@ -4,6 +4,7 @@
 	import { PREFIJOS_SUGERIDOS } from '#lib/constants/data.ts';
 	import { currentRole } from '#lib/stores/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
+	import { rebasar, soloCambios } from '#lib/utils/cambios.ts';
 	import { canCambiarSlug } from '#lib/utils/rbac.utils.ts';
 	import { DOMINIO_PUBLICO } from '#lib/utils/urlPublica.ts';
 	import { tarjetaPerfilSchema } from '#lib/zod/tarjeta.schema.ts';
@@ -36,6 +37,17 @@
 	}
 
 	let campos = $state(untrack(desdeTarjeta));
+	/** Lo guardado cuando se cargó el formulario: lo distinto es lo que el usuario tocó */
+	let base = untrack(desdeTarjeta);
+
+	// Llegó la tarjeta del servidor (otra pestaña u otro dispositivo): lo no tocado toma lo nuevo
+	$effect(() => {
+		const fresco = desdeTarjeta();
+		untrack(() => {
+			campos = rebasar(campos, base, fresco);
+			base = fresco;
+		});
+	});
 	const estado = new EstadoFormulario();
 	const listaPrefijos = $props.id();
 
@@ -76,9 +88,10 @@
 		event.preventDefault();
 		estado.enviar(tarjetaPerfilSchema, { ...datos, slug: campos.slug }, async (validos) => {
 			const { slug: nuevoSlug, ...resto } = validos;
-			// Solo se envía el enlace si cambió (y solo los admins pueden cambiarlo)
+			// Solo viaja lo que cambió: el enlace, además, solo lo cambian los admins
+			const cambios = soloCambios(resto, editor.tarjeta);
 			const cambiaSlug = puedeCambiarSlug && nuevoSlug !== editor.tarjeta.slug;
-			await editor.guardarDatos(cambiaSlug ? { ...resto, slug: nuevoSlug } : resto);
+			await editor.guardarDatos(cambiaSlug ? { ...cambios, slug: nuevoSlug } : cambios);
 			campos = desdeTarjeta();
 			alert('success', 'Cambios guardados');
 		});
