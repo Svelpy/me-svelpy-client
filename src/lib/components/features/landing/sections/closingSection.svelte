@@ -6,15 +6,23 @@
 <section
 	id="contacto"
 	aria-labelledby="cierre-titulo"
-	class="relative overflow-hidden bg-primary-950 py-24 text-white sm:py-32"
+	class="relative overflow-hidden bg-white py-24 text-ink sm:py-32 dark:bg-plum-900 dark:text-white"
 >
-	<!-- Isotipo a gran escala: barras ciruela casi invisibles, cápsulas naranjas encendidas -->
+	<!-- Isotipo a gran escala: barras del color del fondo, casi invisibles, y cápsulas naranjas
+	     encendidas. En modo claro van las barras blancas; en oscuro, las ciruela. -->
+	<img
+		src={LOGOS.isotipoOscuro}
+		alt=""
+		width="786"
+		height="458"
+		class="pointer-events-none absolute top-1/2 -right-60 hidden h-95 w-auto -translate-y-1/2 min-[1400px]:block dark:hidden!"
+	/>
 	<img
 		src={LOGOS.isotipoClaro}
 		alt=""
 		width="786"
 		height="458"
-		class="pointer-events-none absolute top-1/2 -right-60 hidden h-95 w-auto -translate-y-1/2 min-[1400px]:block"
+		class="pointer-events-none absolute top-1/2 -right-60 hidden h-95 w-auto -translate-y-1/2 dark:min-[1400px]:block"
 	/>
 
 	<div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -25,6 +33,6 @@
 			{CIERRE.titulo}
 		</h2>
 		<ReservaEnlace class="mt-10" />
-		<AlternativaWhatsapp class="mt-10 border-t border-white/10 pt-6" />
+		<AlternativaWhatsapp class="mt-10 border-t border-line pt-6 dark:border-plum-800" />
 	</div>
 </section>

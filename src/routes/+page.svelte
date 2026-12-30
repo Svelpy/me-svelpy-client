@@ -15,10 +15,14 @@
 
 <LandingSeo />
 
-<div class="bg-white font-sans text-primary-900 antialiased">
+<!-- data-area="landing": layout.css ajusta el esquema de color y el scrollbar al modo elegido -->
+<div
+	data-area="landing"
+	class="bg-white font-sans text-ink antialiased dark:bg-plum-900 dark:text-white"
+>
 	<a
 		href="#contenido"
-		class="sr-only rounded-full bg-secondary px-5 py-3 font-semibold text-primary-950 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]"
+		class="sr-only rounded-full bg-secondary-600 px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]"
 	>
 		Saltar al contenido
 	</a>

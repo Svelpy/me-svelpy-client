@@ -21,27 +21,33 @@
 	--font-mono:
 		'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* slugs, URLs y hex */
 
-	/* Landing ------------------------------------------------------------------ */
+	/* Landing: la paleta de svelpy.com (repo svelpy-landing, src/styles/global.css) ------------
+	   Modo claro: página blanca que alterna con gris niebla y texto ciruela (la marca no usa negro).
+	   Modo oscuro (`.dark`): fondo ciruela, con plum-950 para las secciones alternas.
+	   El naranja queda para el botón principal y detalles. Contrastes medidos con su fondo. */
+	--color-ink: #2a182d; /* titulares y botón oscuro (16,6:1 sobre blanco) */
+	--color-body: #503756; /* párrafos (10,4:1 sobre blanco, 9,6:1 sobre niebla) */
+	--color-muted: #6b5170; /* texto atenuado (6,9:1 sobre blanco, 6,4:1 sobre niebla) */
+	--color-line: #e6e5e8; /* bordes de paneles, campos y botones */
+	--color-mist: #f6f6f7; /* secciones alternas */
 
-	/* Primario: ciruela #2A182D */
-	--color-primary-950: #1c0f1e; /* fondo de hero y footer */
-	--color-primary-900: #2a182d; /* PRIMARIO: titulares, bloques oscuros, botones oscuros */
-	--color-primary-800: #3b2540; /* superficies elevadas sobre oscuro */
-	--color-primary-700: #503756; /* bordes y detalles sobre oscuro */
-	--color-primary-600: #6b5170; /* texto atenuado sobre claro */
-	--color-primary-500: #8a7490;
-	--color-primary-400: #a897ac; /* texto atenuado sobre oscuro */
-	--color-primary-300: #c8bccb; /* párrafos sobre oscuro */
-	--color-primary-200: #e3dce4; /* bordes */
-	--color-primary-100: #f2eef3; /* separadores */
-	--color-primary-50: #f9f7f9; /* fondos alternos */
+	/* Ciruela: base del modo oscuro */
+	--color-plum-950: #211224; /* secciones alternas y footer */
+	--color-plum-900: #2a182d; /* fondo principal */
+	--color-plum-800: #3b2540; /* paneles y campos */
+	--color-plum-700: #503756; /* bordes de campos y botones */
+	--color-plum-600: #6b5170;
+	--color-plum-500: #8a7490;
+	--color-plum-400: #a897ac; /* texto atenuado (6,1:1 sobre plum-900) */
+	--color-plum-300: #c8bccb; /* párrafos (9,1:1 sobre plum-900) */
+	--color-plum-200: #ddd3df;
+	--color-plum-100: #e8e1ea;
 
-	/* Secundario: naranja #FF4724 */
-	--color-secondary: #ff4724; /* SECUNDARIO: CTAs, acentos, texto grande */
-	--color-secondary-600: #d9381a; /* texto naranja pequeño sobre blanco (AA) */
-	--color-secondary-400: #ff6b4d; /* hover */
-	--color-secondary-100: #ffe6e0;
-	--color-secondary-50: #fff4f1;
+	/* Naranja Svelpy */
+	--color-secondary: #ff4724; /* acentos y el bloque SEO/GEO (texto ciruela encima, 4,9:1) */
+	--color-secondary-400: #ff6b4d; /* naranja legible como texto sobre ciruela (5,9:1) */
+	--color-secondary-600: #d63a1c; /* botón principal: texto blanco a 4,7:1, en ambos modos */
+	--color-secondary-700: #b42a10; /* hover del botón principal (6,4:1) */
 
 	/* Neutro */
 	--color-neutral: #ffffff;
@@ -169,16 +175,33 @@
 		color-scheme: dark;
 	}
 
+	/* Landing: sigue el modo elegido (`.dark`), como svelpy.com */
+	html:has([data-area='landing']) {
+		color-scheme: light;
+		background-color: var(--color-neutral);
+		--scrollbar-track: var(--color-neutral);
+		--scrollbar-thumb: #d3d2d7;
+		--scrollbar-thumb-hover: var(--color-muted);
+	}
+
+	html.dark:has([data-area='landing']) {
+		color-scheme: dark;
+		background-color: var(--color-plum-900);
+		--scrollbar-track: var(--color-plum-900);
+		--scrollbar-thumb: var(--color-plum-700);
+		--scrollbar-thumb-hover: var(--color-plum-500);
+	}
+
 	/* Scrollbar: píldora ciruela sin riel visible. Los colores son variables para que
 	   otras áreas (p. ej. el panel) puedan sobrescribirlos con su propia paleta. */
 	:root {
-		--scrollbar-track: var(--color-primary-950);
-		--scrollbar-thumb: var(--color-primary-700);
-		--scrollbar-thumb-hover: var(--color-primary-600);
+		--scrollbar-track: var(--color-plum-950);
+		--scrollbar-thumb: var(--color-plum-700);
+		--scrollbar-thumb-hover: var(--color-plum-600);
 	}
 
 	/* Áreas de la app (panel, login, errores): esquema de color y scrollbar según el modo elegido.
-	   La landing no tiene `data-area`, así que conserva lo de arriba. */
+	   La tarjeta pública no tiene `data-area`, así que conserva lo de arriba. */
 	html:has([data-area='app']) {
 		color-scheme: light;
 		background-color: var(--color-light-one);

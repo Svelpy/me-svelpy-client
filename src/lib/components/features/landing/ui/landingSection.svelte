@@ -26,10 +26,11 @@
 		children
 	}: Props = $props();
 
+	// `white` y `mist` siguen el modo (claro u oscuro); `night` es ciruela siempre
 	const tones: Record<Tone, string> = {
-		white: 'bg-white text-primary-900',
-		mist: 'bg-primary-50 text-primary-900',
-		night: 'bg-primary-950 text-white'
+		white: 'bg-white text-ink dark:bg-plum-900 dark:text-white',
+		mist: 'bg-mist text-ink dark:bg-plum-950 dark:text-white',
+		night: 'bg-plum-950 text-white'
 	};
 </script>
 

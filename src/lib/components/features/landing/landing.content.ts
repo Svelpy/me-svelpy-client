@@ -48,7 +48,8 @@ export const LOGOS = {
 	isotipoClaro: '/images/landing/me-isotipo-claro.svg',
 	completoOscuro: '/images/landing/me-by-svelpy-oscuro.svg',
 	completoClaro: '/images/landing/me-by-svelpy-claro.svg',
-	svelpyBlanco: '/images/logo_svelpy/webp/Svelpy_Logo_Blanco_Transparente.webp'
+	svelpyBlanco: '/images/logo_svelpy/webp/Svelpy_Logo_Blanco_Transparente.webp',
+	svelpyColor: '/images/logo_svelpy/webp/Svelpy_Logo_Horizontal.webp'
 } as const;
 
 // ── Navegación
@@ -289,5 +290,6 @@ export const LANDING_SEO = {
 	ogImagenAlt:
 		'ME: perfiles digitales de una odontóloga y una agente inmobiliaria junto al titular «Tu tarjeta de presentación, ahora es una web» y el campo me.svelpy.com/tu-nombre para crear tu ME gratis.',
 	locale: 'es_LA',
-	themeColor: '#1c0f1e'
+	/** Barra del navegador: fondo de la página en cada modo */
+	themeColor: { claro: '#ffffff', oscuro: '#2a182d' }
 };

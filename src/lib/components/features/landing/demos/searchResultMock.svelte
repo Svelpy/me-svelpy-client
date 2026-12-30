@@ -12,16 +12,16 @@
 	const servicios = ['Diseño de sonrisa', 'Blanqueamiento', 'Ortodoncia invisible'];
 </script>
 
-<figure class={cn('rounded-[1.75rem] bg-white p-5 text-primary-900 sm:p-6', className)}>
+<figure class={cn('rounded-[1.75rem] bg-white p-5 text-ink sm:p-6', className)}>
 	<figcaption class="sr-only">
 		Ejemplo de un buscador: al buscar «odontóloga estética cerca de mí» aparece el perfil ME de la
 		Dra. Camila Rivas con su especialidad, ubicación, servicios y enlace.
 	</figcaption>
 	<div
-		class="flex h-11 items-center gap-2.5 rounded-full border border-primary-200 px-4 text-sm text-primary-700"
+		class="flex h-11 items-center gap-2.5 rounded-full border border-line px-4 text-sm text-body"
 		aria-hidden="true"
 	>
-		<SearchIcon class="size-4 shrink-0 text-primary-500" />
+		<SearchIcon class="size-4 shrink-0 text-muted" />
 		<span class="truncate">odontóloga estética cerca de mí</span>
 	</div>
 
@@ -34,7 +34,7 @@
 			</span>
 			<div class="min-w-0 leading-tight">
 				<p class="text-sm">Dra. Camila Rivas</p>
-				<p class="truncate text-xs text-primary-600">{ME_DOMINIO} › dra-camila-rivas</p>
+				<p class="truncate text-xs text-muted">{ME_DOMINIO} › dra-camila-rivas</p>
 			</div>
 		</div>
 
@@ -43,16 +43,16 @@
 		>
 			Dra. Camila Rivas | Odontóloga estética
 		</p>
-		<p class="mt-1.5 flex items-start gap-1.5 text-sm text-primary-700">
-			<MapPinIcon class="mt-0.5 size-4 shrink-0 text-primary-500" />
+		<p class="mt-1.5 flex items-start gap-1.5 text-sm text-body">
+			<MapPinIcon class="mt-0.5 size-4 shrink-0 text-muted" />
 			Clínica Sonríe, consultorios en zona Centro y zona Norte
 		</p>
-		<p class="mt-1 text-sm leading-relaxed text-primary-600">
+		<p class="mt-1 text-sm leading-relaxed text-muted">
 			Turnos de lunes a sábado y reserva por WhatsApp desde su perfil.
 		</p>
-		<ul class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-primary-700">
+		<ul class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-body">
 			{#each servicios as servicio (servicio)}
-				<li class="rounded-full bg-primary-100 px-3 py-1.5">{servicio}</li>
+				<li class="rounded-full bg-plum-100 px-3 py-1.5">{servicio}</li>
 			{/each}
 		</ul>
 	</div>

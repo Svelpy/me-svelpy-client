@@ -1,6 +1,6 @@
 <!--
-	Selector de tema compacto para las pantallas sin menú de perfil (login, registro, correo): un solo
-	botón con el ícono del modo elegido que abre un menú corto con los tres modos.
+	Selector de tema compacto para las pantallas sin menú de perfil (landing, login, registro,
+	correo): un solo botón con el ícono del modo elegido que abre un menú corto con los tres modos.
 -->
 <script lang="ts">
 	import type { DropdownOption } from '#lib/interfaces/index.ts';

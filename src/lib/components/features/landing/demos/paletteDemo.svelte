@@ -135,8 +135,10 @@
 
 	<!-- Selector de tema -->
 	<fieldset class="min-w-0">
-		<legend class="mb-3 text-sm font-semibold text-primary-900">
-			Tema seleccionado: <span class="font-normal text-primary-600">{tema.nombre}</span>
+		<legend class="mb-3 text-sm font-semibold text-ink dark:text-white">
+			Tema seleccionado: <span class="font-normal text-muted dark:text-plum-400">
+				{tema.nombre}
+			</span>
 		</legend>
 		<div class="flex flex-wrap gap-2">
 			{#each presets as [preset, opcion] (preset)}
@@ -150,7 +152,7 @@
 						class="peer sr-only"
 					/>
 					<span
-						class="flex h-10 items-center gap-2 rounded-full border border-primary-200 bg-white pr-3.5 pl-1.5 text-sm font-semibold text-primary-700 transition-colors peer-checked:border-primary-900 peer-checked:bg-primary-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-secondary"
+						class="flex h-10 items-center gap-2 rounded-full border border-line bg-white pr-3.5 pl-1.5 text-sm font-semibold text-body transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-secondary dark:border-plum-700 dark:bg-plum-900 dark:text-plum-300 dark:peer-checked:border-white dark:peer-checked:bg-white dark:peer-checked:text-plum-900"
 					>
 						<span
 							class="flex h-7 w-7 overflow-hidden rounded-full ring-1 ring-black/10"
@@ -166,7 +168,7 @@
 			{/each}
 		</div>
 		{#if nota}
-			<p class="mt-3 text-sm text-primary-600">{nota}</p>
+			<p class="mt-3 text-sm text-muted dark:text-plum-400">{nota}</p>
 		{/if}
 	</fieldset>
 </div>

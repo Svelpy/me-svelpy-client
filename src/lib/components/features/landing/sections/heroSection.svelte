@@ -7,7 +7,7 @@
 <section
 	id="inicio"
 	aria-labelledby="hero-titulo"
-	class="relative overflow-hidden bg-primary-950 pt-28 pb-20 text-white sm:pt-36 lg:pb-28"
+	class="relative overflow-hidden bg-white pt-28 pb-20 text-ink sm:pt-36 lg:pb-28 dark:bg-plum-900 dark:text-white"
 >
 	<div
 		class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8 lg:px-8"
@@ -20,13 +20,13 @@
 				{HERO.titulo}
 			</h1>
 
-			<p class="mt-7 max-w-[46ch] text-lg leading-relaxed text-pretty text-primary-300">
+			<p class="mt-7 max-w-[46ch] text-lg leading-relaxed text-pretty text-body dark:text-plum-300">
 				{HERO.subtitulo}
 			</p>
 
 			<ReservaEnlace class="mt-10" />
 
-			<AlternativaWhatsapp class="mt-10 border-t border-white/10 pt-6" />
+			<AlternativaWhatsapp class="mt-10 border-t border-line pt-6 dark:border-plum-800" />
 		</div>
 
 		<ProfileShowcase perfiles={HERO.perfiles} />

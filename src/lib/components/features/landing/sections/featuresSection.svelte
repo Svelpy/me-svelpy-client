@@ -29,7 +29,7 @@
 	};
 </script>
 
-<LandingSection id="funciones" labelledby="funciones-titulo">
+<LandingSection id="funciones" labelledby="funciones-titulo" tone="mist">
 	<div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
 		<div class="lg:sticky lg:top-28 lg:self-start">
 			<SectionHeader
@@ -46,19 +46,23 @@
 			{#each FUNCIONES.items as item (item.titulo)}
 				{@const Icono = iconos[item.icono]}
 				<li
-					class="flex items-center gap-4 rounded-[2rem] border border-primary-200 bg-white py-3 pr-6 pl-3 sm:rounded-full"
+					class="flex items-center gap-4 rounded-[2rem] border border-line bg-white py-3 pr-6 pl-3 sm:rounded-full dark:border-plum-800 dark:bg-plum-900"
 				>
 					<span
-						class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-900 text-white"
+						class="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white dark:bg-white dark:text-plum-900"
 						aria-hidden="true"
 					>
 						<Icono class="size-5" />
 					</span>
 					<span class="min-w-0">
-						<span class="block font-display text-lg leading-tight font-bold text-primary-900">
+						<span
+							class="block font-display text-lg leading-tight font-bold text-ink dark:text-white"
+						>
 							{item.titulo}
 						</span>
-						<span class="mt-0.5 block text-[15px] leading-snug text-primary-600">{item.texto}</span>
+						<span class="mt-0.5 block text-[15px] leading-snug text-muted dark:text-plum-400">
+							{item.texto}
+						</span>
 					</span>
 				</li>
 			{/each}

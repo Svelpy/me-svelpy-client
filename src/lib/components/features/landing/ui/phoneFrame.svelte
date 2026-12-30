@@ -22,31 +22,30 @@
 
 <div
 	class={cn(
-		'relative w-full max-w-[300px] rounded-[2.75rem] bg-primary-800 p-2 ring-1 ring-primary-700',
+		'relative w-full max-w-[300px] rounded-[2.75rem] bg-plum-800 p-2 ring-1 ring-plum-700',
 		className
 	)}
 >
 	<div class="relative flex aspect-[9/19] flex-col overflow-hidden rounded-[2.25rem] bg-white">
 		<!-- Barra de estado + isla -->
 		<div
-			class="relative flex h-8 shrink-0 items-center justify-between px-6 text-[11px] font-semibold text-primary-900"
+			class="relative flex h-8 shrink-0 items-center justify-between px-6 text-[11px] font-semibold text-ink"
 			aria-hidden="true"
 		>
 			<span>9:41</span>
-			<span
-				class="absolute top-2 left-1/2 h-[18px] w-20 -translate-x-1/2 rounded-full bg-primary-950"
+			<span class="absolute top-2 left-1/2 h-[18px] w-20 -translate-x-1/2 rounded-full bg-plum-950"
 			></span>
 			<span class="flex items-center gap-1">
-				<span class="h-2 w-3 rounded-[2px] bg-primary-900"></span>
-				<span class="h-2.5 w-5 rounded-[3px] border border-primary-900 p-px">
-					<span class="block h-full w-3/4 rounded-[1px] bg-primary-900"></span>
+				<span class="h-2 w-3 rounded-[2px] bg-ink"></span>
+				<span class="h-2.5 w-5 rounded-[3px] border border-ink p-px">
+					<span class="block h-full w-3/4 rounded-[1px] bg-ink"></span>
 				</span>
 			</span>
 		</div>
 
 		<!-- Barra de direcciones -->
 		<div
-			class="mx-3 mb-2 flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-primary-100 px-3 font-mono text-[11px] text-primary-600"
+			class="mx-3 mb-2 flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-mist px-3 font-mono text-[11px] text-muted"
 		>
 			<svg viewBox="0 0 24 24" class="size-3 shrink-0" fill="currentColor" aria-hidden="true">
 				<path
@@ -54,7 +53,7 @@
 				/>
 			</svg>
 			<span class="truncate" data-testid="phone-url">
-				{ME_DOMINIO}/<span class="text-primary-900">{slug}</span>
+				{ME_DOMINIO}/<span class="text-ink">{slug}</span>
 			</span>
 		</div>
 

@@ -1,5 +1,5 @@
 <!--
-	Botón/enlace con forma de cápsula, exclusivo de la landing (usa la paleta ciruela/naranja).
+	Botón/enlace con forma de cápsula, exclusivo de la landing (paleta de svelpy.com).
 	Si recibe `href` se renderiza como <a>; si no, como <button>.
 -->
 <script lang="ts">
@@ -13,7 +13,10 @@
 
 	type Props = {
 		variant?: Variant;
-		/** Fondo sobre el que se dibuja el botón: cambia los colores de `secondary` y `ghost`. */
+		/**
+		 * Fondo sobre el que se dibuja el botón: `light` es el fondo de la página (blanco o ciruela
+		 * según el modo); `dark`, una superficie que siempre es ciruela.
+		 */
 		tone?: Tone;
 		size?: Size;
 		href?: string;
@@ -44,22 +47,23 @@
 		lg: 'h-14 px-7 text-[1.0625rem]'
 	};
 
-	// Texto ciruela sobre naranja: 5,3:1 (AA). El blanco sobre #FF4724 solo llega a 3,4:1.
+	// Como en svelpy.com: texto blanco sobre un naranja algo más oscuro que el de marca (4,7:1, AA),
+	// en ambos modos. El secundario es solo borde y el fantasma, solo texto.
 	const variants: Record<Variant, Record<Tone, string>> = {
 		primary: {
 			light:
-				'bg-secondary text-primary-950 hover:bg-secondary-400 focus-visible:outline-primary-900',
-			dark: 'bg-secondary text-primary-950 hover:bg-secondary-400 focus-visible:outline-white'
+				'bg-secondary-600 text-white hover:bg-secondary-700 focus-visible:outline-ink dark:focus-visible:outline-white',
+			dark: 'bg-secondary-600 text-white hover:bg-secondary-700 focus-visible:outline-white'
 		},
 		secondary: {
 			light:
-				'border-2 border-primary-900 text-primary-900 hover:bg-primary-900 hover:text-white focus-visible:outline-primary-900',
-			dark: 'border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-primary-950 focus-visible:outline-white'
+				'border-[1.5px] border-line bg-white text-ink hover:border-ink focus-visible:outline-ink dark:border-plum-700 dark:bg-transparent dark:text-white dark:hover:border-white dark:focus-visible:outline-white',
+			dark: 'border-[1.5px] border-white/30 text-white hover:border-white focus-visible:outline-white'
 		},
 		ghost: {
 			light:
-				'text-primary-700 hover:bg-primary-100 hover:text-primary-900 focus-visible:outline-primary-900',
-			dark: 'text-primary-300 hover:bg-white/10 hover:text-white focus-visible:outline-white'
+				'text-muted hover:bg-ink/5 hover:text-ink focus-visible:outline-ink dark:text-plum-400 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:outline-white',
+			dark: 'text-plum-300 hover:bg-white/10 hover:text-white focus-visible:outline-white'
 		}
 	};
 
