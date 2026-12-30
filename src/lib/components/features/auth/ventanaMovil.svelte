@@ -13,7 +13,7 @@
 <div class="relative mx-[calc(50%-50vw)] mb-4 lg:hidden" aria-hidden="true" inert>
 	<FondoMezclado {tono} vertical />
 	<div
-		class="h-60 overflow-hidden mask-[linear-gradient(to_bottom,black_68%,transparent)] pt-2 [@media(max-height:700px)]:h-40"
+		class="h-[18.5rem] overflow-hidden mask-[linear-gradient(to_bottom,black_86%,transparent)] pt-2 [@media(max-height:700px)]:h-52"
 	>
 		<div class="relative h-[26rem] origin-top scale-70">
 			{@render children()}

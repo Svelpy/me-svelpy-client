@@ -72,6 +72,21 @@ test.describe('Mazo de tarjetas del login', () => {
 	});
 });
 
+test.describe('Login en el celular', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('el título es corto y deja ver la tarjeta del frente y el formulario sin bajar', async ({
+		page
+	}) => {
+		await apiFalsa(page);
+		await page.goto('/auth/sign-in');
+		await expect(page.getByRole('heading', { level: 1, name: 'Entra a tu panel' })).toBeVisible();
+		await expect(page.getByText('Edita tu tarjeta y mira cada cambio')).toBeHidden();
+		await expect(page.locator('[data-lugar="0"]').getByText('Guardar contacto')).toBeInViewport();
+		await expect(page.getByRole('button', { name: 'Ingresar' })).toBeInViewport();
+	});
+});
+
 test.describe('Acceso a las páginas del panel', () => {
 	test('una página protegida pide iniciar sesión y vuelve a ella después', async ({ page }) => {
 		await apiFalsa(page);
