@@ -22,6 +22,10 @@ export interface GrupoRubro {
 	tituloVitrina: string;
 	/** Tipo Schema.org por defecto del negocio */
 	schema: string;
+	/** Ejemplo del campo Cargo en el editor */
+	ejemploCargo: string;
+	/** Ejemplo de la primera pregunta frecuente en el editor */
+	ejemploPregunta: string;
 }
 
 /** Grupo del catálogo con sus rubros y los que muestra la lista antes de escribir */
@@ -48,6 +52,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: TIPOGRAFIA_POR_DEFECTO,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Consultora independiente',
+		ejemploPregunta: '¿Atienden fuera del horario de oficina?',
 		destacados: ['Profesional independiente', 'Negocio local', 'Empresa'],
 		rubros: [
 			'Profesional independiente',
@@ -65,12 +71,17 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 1,
 		tituloVitrina: 'Servicios',
 		schema: 'Physician',
+		ejemploCargo: 'Médica general',
+		ejemploPregunta: '¿Atienden con seguro médico?',
 		destacados: ['Medicina general', 'Odontología', 'Pediatría'],
 		rubros: [
 			'Medicina general',
 			'Medicina familiar',
 			'Medicina interna',
-			['Pediatría', { tipografia: 4, tituloVitrina: 'Consultas' }],
+			[
+				'Pediatría',
+				{ tipografia: 4, tituloVitrina: 'Consultas', ejemploCargo: 'Pediatra y neonatóloga' }
+			],
 			'Ginecología y obstetricia',
 			'Cardiología',
 			'Dermatología',
@@ -92,7 +103,10 @@ const GRUPOS: GrupoConRubros[] = [
 			'Geriatría',
 			'Medicina deportiva',
 			['Medicina estética', { preset: 'belleza', tituloVitrina: 'Tratamientos' }],
-			['Odontología', { schema: 'Dentist', tituloVitrina: 'Tratamientos' }],
+			[
+				'Odontología',
+				{ schema: 'Dentist', tituloVitrina: 'Tratamientos', ejemploCargo: 'Odontóloga' }
+			],
 			['Ortodoncia', { schema: 'Dentist', tituloVitrina: 'Tratamientos' }],
 			['Odontopediatría', { schema: 'Dentist', tituloVitrina: 'Tratamientos', tipografia: 4 }],
 			['Endodoncia', { schema: 'Dentist', tituloVitrina: 'Tratamientos' }],
@@ -124,6 +138,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 2,
 		tituloVitrina: 'Sesiones',
 		schema: 'MedicalBusiness',
+		ejemploCargo: 'Psicóloga clínica',
+		ejemploPregunta: '¿Las sesiones pueden ser en línea?',
 		destacados: ['Psicología', 'Coaching de vida'],
 		rubros: [
 			'Psicología',
@@ -146,6 +162,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 3,
 		tituloVitrina: 'Áreas de práctica',
 		schema: 'Attorney',
+		ejemploCargo: 'Abogada civil y de familia',
+		ejemploPregunta: '¿Cuánto cuesta la primera consulta?',
 		destacados: ['Abogacía', 'Notaría de fe pública'],
 		rubros: [
 			'Abogacía',
@@ -171,6 +189,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 3,
 		tituloVitrina: 'Servicios',
 		schema: 'AccountingService',
+		ejemploCargo: 'Contadora pública',
+		ejemploPregunta: '¿Llevan la contabilidad de empresas pequeñas?',
 		destacados: ['Contaduría pública', 'Seguros'],
 		rubros: [
 			'Contaduría pública',
@@ -193,6 +213,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 3,
 		tituloVitrina: 'Propiedades',
 		schema: 'RealEstateAgent',
+		ejemploCargo: 'Agente inmobiliaria',
+		ejemploPregunta: '¿Ayudan con los trámites de compra?',
 		destacados: ['Inmobiliaria', 'Agente inmobiliario', 'Bienes raíces'],
 		rubros: [
 			'Agente inmobiliario',
@@ -214,6 +236,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 6,
 		tituloVitrina: 'Proyectos',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Arquitecta',
+		ejemploPregunta: '¿Hacen el diseño y también la obra?',
 		destacados: ['Arquitectura', 'Diseño de interiores'],
 		rubros: [
 			'Arquitectura',
@@ -232,6 +256,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'HomeAndConstructionBusiness',
+		ejemploCargo: 'Constructor de obras civiles',
+		ejemploPregunta: '¿Dan presupuesto sin costo?',
 		destacados: ['Construcción', 'Electricidad', 'Plomería'],
 		rubros: [
 			['Construcción', { schema: 'GeneralContractor', tituloVitrina: 'Obras' }],
@@ -257,6 +283,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 6,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Ingeniera civil',
+		ejemploPregunta: '¿Firman planos para la alcaldía?',
 		destacados: ['Ingeniería civil', 'Ingeniería industrial'],
 		rubros: [
 			'Ingeniería civil',
@@ -278,6 +306,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 5,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Desarrolladora web',
+		ejemploPregunta: '¿Cuánto tarda un proyecto?',
 		destacados: ['Desarrollo de software', 'Soporte técnico informático'],
 		rubros: [
 			'Desarrollo de software',
@@ -304,6 +334,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 8,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Community manager',
+		ejemploPregunta: '¿Qué incluye el plan mensual?',
 		destacados: ['Marketing digital', 'Diseño gráfico'],
 		rubros: [
 			'Marketing digital',
@@ -327,6 +359,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 4,
 		tituloVitrina: 'Cursos',
 		schema: 'EducationalOrganization',
+		ejemploCargo: 'Profesora de inglés',
+		ejemploPregunta: '¿Las clases son presenciales o en línea?',
 		destacados: ['Clases particulares', 'Idiomas'],
 		rubros: [
 			['Docencia', { schema: 'ProfessionalService' }],
@@ -354,6 +388,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 7,
 		tituloVitrina: 'Servicios',
 		schema: 'BeautySalon',
+		ejemploCargo: 'Estilista',
+		ejemploPregunta: '¿Hay que reservar con anticipación?',
 		destacados: ['Salón de belleza', 'Peluquería', 'Barbería'],
 		rubros: [
 			'Salón de belleza',
@@ -378,6 +414,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 9,
 		tituloVitrina: 'Planes',
 		schema: 'SportsActivityLocation',
+		ejemploCargo: 'Entrenador personal',
+		ejemploPregunta: '¿La primera clase es de prueba?',
 		destacados: ['Gimnasio', 'Entrenamiento personal'],
 		rubros: [
 			['Entrenamiento personal', { schema: 'ProfessionalService' }],
@@ -401,6 +439,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 8,
 		tituloVitrina: 'Menú',
 		schema: 'Restaurant',
+		ejemploCargo: 'Chef y repostera',
+		ejemploPregunta: '¿Hacen envíos a domicilio?',
 		destacados: ['Restaurante', 'Cafetería', 'Panadería y pastelería'],
 		rubros: [
 			'Restaurante',
@@ -433,6 +473,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 8,
 		tituloVitrina: 'Paquetes',
 		schema: 'TravelAgency',
+		ejemploCargo: 'Guía de turismo',
+		ejemploPregunta: '¿Los tours incluyen transporte?',
 		destacados: ['Agencia de viajes', 'Hotel'],
 		rubros: [
 			'Agencia de viajes',
@@ -455,6 +497,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 8,
 		tituloVitrina: 'Paquetes',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Organizadora de eventos',
+		ejemploPregunta: '¿Con cuánto tiempo hay que reservar?',
 		destacados: ['Organización de eventos', 'Salón de eventos'],
 		rubros: [
 			'Organización de eventos',
@@ -475,6 +519,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 2,
 		tituloVitrina: 'Paquetes',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Fotógrafo de bodas',
+		ejemploPregunta: '¿Cuándo se entregan las fotos?',
 		destacados: ['Fotografía de eventos', 'Video y producción audiovisual'],
 		rubros: [
 			'Fotografía de bodas',
@@ -494,6 +540,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 2,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Músico y docente',
+		ejemploPregunta: '¿Tocan en eventos privados?',
 		destacados: ['Músico', 'Clases de música'],
 		rubros: [
 			'Músico',
@@ -517,6 +565,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 7,
 		tituloVitrina: 'Colección',
 		schema: 'ClothingStore',
+		ejemploCargo: 'Diseñadora de modas',
+		ejemploPregunta: '¿Hacen prendas a medida?',
 		destacados: ['Boutique', 'Diseño de modas'],
 		rubros: [
 			['Diseño de modas', { schema: 'ProfessionalService' }],
@@ -536,6 +586,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 1,
 		tituloVitrina: 'Productos',
 		schema: 'Store',
+		ejemploCargo: 'Gerente de tienda',
+		ejemploPregunta: '¿Hacen envíos a otras ciudades?',
 		destacados: ['Tienda en línea', 'Tienda de abarrotes', 'Distribuidora'],
 		rubros: [
 			'Tienda en línea',
@@ -563,6 +615,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'AutoRepair',
+		ejemploCargo: 'Mecánico automotriz',
+		ejemploPregunta: '¿Dan garantía por el trabajo?',
 		destacados: ['Taller mecánico', 'Venta de vehículos'],
 		rubros: [
 			'Taller mecánico',
@@ -586,6 +640,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 5,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Transportista',
+		ejemploPregunta: '¿Hacen envíos a todo el país?',
 		destacados: ['Transporte de carga', 'Delivery'],
 		rubros: [
 			'Logística',
@@ -606,6 +662,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 1,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Médica veterinaria',
+		ejemploPregunta: '¿Atienden emergencias?',
 		destacados: ['Veterinaria', 'Agronomía'],
 		rubros: [
 			['Veterinaria', { schema: 'VeterinaryCare', tipografia: 4 }],
@@ -628,6 +686,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'LocalBusiness',
+		ejemploCargo: 'Electricista',
+		ejemploPregunta: '¿Hacen visitas a domicilio?',
 		destacados: ['Limpieza', 'Mantenimiento'],
 		rubros: [
 			'Limpieza',
@@ -651,6 +711,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 5,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Consultor de empresas',
+		ejemploPregunta: '¿Cómo es la primera reunión?',
 		destacados: ['Consultoría empresarial', 'Recursos humanos'],
 		rubros: [
 			'Consultoría empresarial',
@@ -675,6 +737,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		ejemploCargo: 'Técnico en seguridad electrónica',
+		ejemploPregunta: '¿Instalan cámaras en casas?',
 		destacados: ['Seguridad privada', 'Cámaras y alarmas'],
 		rubros: [
 			'Seguridad privada',
@@ -691,6 +755,8 @@ const GRUPOS: GrupoConRubros[] = [
 		tipografia: 1,
 		tituloVitrina: 'Programas',
 		schema: 'NGO',
+		ejemploCargo: 'Coordinadora de voluntariado',
+		ejemploPregunta: '¿Cómo puedo participar?',
 		destacados: ['Fundación', 'Organización sin fines de lucro'],
 		rubros: [
 			'Organización sin fines de lucro',
@@ -734,7 +800,9 @@ export const RUBRO_GENERICO: Omit<Rubro, 'nombre' | 'grupo'> = {
 	preset: TEMA_PRESET_POR_DEFECTO,
 	tipografia: TIPOGRAFIA_POR_DEFECTO,
 	tituloVitrina: 'Servicios',
-	schema: 'ProfessionalService'
+	schema: 'ProfessionalService',
+	ejemploCargo: 'Tu profesión o especialidad',
+	ejemploPregunta: '¿Cómo puedo contratar tus servicios?'
 };
 
 /** Compara sin mayúsculas ni tildes: "pediatria" encuentra "Pediatría" */

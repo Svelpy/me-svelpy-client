@@ -2,7 +2,12 @@
 	import { ClockIcon, NavigationIcon } from '#lib/icons/outline/index.ts';
 	import type { TarjetaUbicacionPublica } from '#lib/interfaces/index.ts';
 	import { comoLlegarUrl, mapsUrl } from '#lib/utils/contacto.ts';
-	import { diaSemanaDe, estadoApertura, resumenSemanal } from '#lib/utils/horarios.ts';
+	import {
+		diaSemanaDe,
+		estadoApertura,
+		resumenSemanal,
+		zonaHorariaDe
+	} from '#lib/utils/horarios.ts';
 	import { regionDe } from '#lib/utils/tarjeta.ts';
 	import MapaIlustrado from '../mapaIlustrado.svelte';
 	import TarjetaBoton from '../ui/tarjetaBoton.svelte';
@@ -21,14 +26,14 @@
 		const intervalo = setInterval(() => (ahora = new Date()), 60_000);
 		return () => clearInterval(intervalo);
 	});
-
-	const hoy = $derived(diaSemanaDe(ahora));
 </script>
 
 <TarjetaSeccion id="ubicacion" {titulo}>
 	<ul class="space-y-4">
 		{#each ubicaciones as ubicacion (ubicacion.id)}
-			{@const estado = estadoApertura(ubicacion.horarios, ahora)}
+			{@const zona = zonaHorariaDe(ubicacion)}
+			{@const estado = estadoApertura(ubicacion.horarios, ahora, zona)}
+			{@const hoy = diaSemanaDe(ahora, zona)}
 			{@const lugar = ubicacion.nombre ?? ubicacion.direccion}
 			{@const region = regionDe(ubicacion)}
 			<li class="overflow-hidden rounded-2xl border border-t-borde bg-t-superficie">

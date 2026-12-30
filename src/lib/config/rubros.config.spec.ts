@@ -71,3 +71,15 @@ describe('búsqueda de rubros', () => {
 		expect(schemaDeRubro(null)).toBe('ProfessionalService');
 	});
 });
+
+describe('ejemplos de los campos según el rubro', () => {
+	it('cada rubro trae ejemplos de su grupo, o los suyos', () => {
+		expect(valoresDeRubro('Abogacía').ejemploCargo).toBe('Abogada civil y de familia');
+		expect(valoresDeRubro('Abogacía').ejemploPregunta).not.toMatch(/médic/i);
+		expect(valoresDeRubro('Pediatría').ejemploCargo).toBe('Pediatra y neonatóloga');
+	});
+
+	it('un rubro fuera del catálogo usa ejemplos genéricos', () => {
+		expect(valoresDeRubro('Restauración de pianos').ejemploCargo).toBe(RUBRO_GENERICO.ejemploCargo);
+	});
+});

@@ -100,13 +100,23 @@
 
 		return lista;
 	});
+
+	const compacto = $derived(accesos.length >= 5);
 </script>
 
 {#if accesos.length > 0}
-	<div class="px-5 pt-6">
-		<ul class="flex justify-center gap-1" aria-label="Accesos rápidos">
+	<!--
+		Columnas iguales de hasta 4.5rem. Con 5 o más accesos la fila gana ancho y la letra baja un
+		punto, y la etiqueta pasa a dos renglones en vez de cortarse ("Cómo / llegar").
+	-->
+	<div class={[compacto ? 'px-3' : 'px-5', 'pt-6']}>
+		<ul
+			class="grid justify-center gap-x-1"
+			style:grid-template-columns="repeat({accesos.length}, minmax(0, 4.5rem))"
+			aria-label="Accesos rápidos"
+		>
 			{#each accesos as acceso (acceso.clave)}
-				<li class="w-[4.5rem] min-w-0">
+				<li class="min-w-0">
 					<a
 						href={acceso.href}
 						target={acceso.externo ? '_blank' : undefined}
@@ -119,7 +129,13 @@
 							forma={tarjeta.theme.icono_forma}
 							class="transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"
 						/>
-						<span class="w-full truncate text-xs font-semibold text-t-texto" aria-hidden="true">
+						<span
+							class={[
+								'line-clamp-2 w-full leading-tight font-semibold text-t-texto',
+								compacto ? 'text-[0.6875rem]' : 'text-xs'
+							]}
+							aria-hidden="true"
+						>
 							{acceso.etiqueta}
 						</span>
 					</a>

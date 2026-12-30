@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { DiaSemana } from '#lib/interfaces/index.ts';
-import { buscarSolape, estadoApertura, resumenSemanal, textoFranjas } from './horarios.ts';
+import {
+	buscarSolape,
+	diaSemanaDe,
+	estadoApertura,
+	resumenSemanal,
+	textoFranjas,
+	zonaHorariaDe
+} from './horarios.ts';
 
 const franja = (dia_semana: DiaSemana, hora_inicio: string, hora_fin: string) => ({
 	dia_semana,
@@ -17,13 +24,31 @@ const SEMANA = [
 	franja(6, '09:00', '13:00')
 ];
 
-/** 5 de enero de 2026 fue lunes; `dia` 1 = lunes … 7 = domingo, hora local */
+/** 5 de enero de 2026 fue lunes; `dia` 1 = lunes … 7 = domingo, hora de Bolivia (UTC-4) */
 const el = (dia: DiaSemana, hora: string) => {
 	const [h, m] = hora.split(':').map(Number);
-	return new Date(2026, 0, 4 + dia, h, m);
+	return new Date(Date.UTC(2026, 0, 4 + dia, h + 4, m));
 };
 
 describe('estadoApertura', () => {
+	it('usa la hora del lugar, no la del visitante', () => {
+		// 23:30 del domingo en Bolivia = 03:30 del lunes en UTC o en Madrid
+		const domingoNoche = el(7, '23:30');
+		expect(estadoApertura(SEMANA, domingoNoche)?.texto).toBe('Cerrado. Abre mañana a las 08:30');
+		expect(diaSemanaDe(domingoNoche)).toBe(7);
+		// 10:00 en Bolivia son las 15:00 en Madrid
+		expect(estadoApertura(SEMANA, el(1, '10:00'), 'Europe/Madrid')?.texto).toBe(
+			'Abierto hasta las 19:00'
+		);
+	});
+
+	it('deduce la zona del país de la ubicación', () => {
+		expect(zonaHorariaDe({ pais: 'Perú' })).toBe('America/Lima');
+		expect(zonaHorariaDe({ pais: 'ESPAÑA' })).toBe('Europe/Madrid');
+		expect(zonaHorariaDe({ pais: null })).toBe('America/La_Paz');
+		expect(zonaHorariaDe({ pais: 'Narnia' })).toBe('America/La_Paz');
+	});
+
 	it('abierto: dice hasta cuándo', () => {
 		expect(estadoApertura(SEMANA, el(1, '10:00'))).toEqual({
 			abierto: true,

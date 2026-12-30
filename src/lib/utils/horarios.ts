@@ -22,10 +22,86 @@ export function horaCorta(hora: string): string {
 	return hora.slice(0, 5);
 }
 
-/** Día de la semana de una fecha local (1 lunes … 7 domingo) */
-export function diaSemanaDe(fecha: Date): DiaSemana {
-	const dia = fecha.getDay();
-	return (dia === 0 ? 7 : dia) as DiaSemana;
+/**
+ * Los horarios se cargan en la hora del lugar, así que "Abierto/Cerrado" se calcula en su zona
+ * horaria y no en la del visitante (ni en la del servidor que arma la página). La API no guarda la
+ * zona: se deduce del país de la ubicación y, si no se reconoce, se usa la de Bolivia.
+ */
+export const ZONA_HORARIA_POR_DEFECTO = 'America/La_Paz';
+
+/** País (sin tildes, en minúsculas) → zona horaria; en países con varias, la de la capital */
+const ZONA_POR_PAIS: Record<string, string> = {
+	bolivia: 'America/La_Paz',
+	argentina: 'America/Argentina/Buenos_Aires',
+	brasil: 'America/Sao_Paulo',
+	brazil: 'America/Sao_Paulo',
+	chile: 'America/Santiago',
+	colombia: 'America/Bogota',
+	'costa rica': 'America/Costa_Rica',
+	cuba: 'America/Havana',
+	ecuador: 'America/Guayaquil',
+	'el salvador': 'America/El_Salvador',
+	espana: 'Europe/Madrid',
+	'estados unidos': 'America/New_York',
+	guatemala: 'America/Guatemala',
+	honduras: 'America/Tegucigalpa',
+	mexico: 'America/Mexico_City',
+	nicaragua: 'America/Managua',
+	panama: 'America/Panama',
+	paraguay: 'America/Asuncion',
+	peru: 'America/Lima',
+	'puerto rico': 'America/Puerto_Rico',
+	'republica dominicana': 'America/Santo_Domingo',
+	uruguay: 'America/Montevideo',
+	venezuela: 'America/Caracas'
+};
+
+export function zonaHorariaDe(ubicacion: { pais?: string | null }): string {
+	const pais = (ubicacion.pais ?? '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.trim()
+		.toLowerCase();
+	return ZONA_POR_PAIS[pais] ?? ZONA_HORARIA_POR_DEFECTO;
+}
+
+const formatos = new Map<string, Intl.DateTimeFormat>();
+const DIA_EN: Record<string, DiaSemana> = {
+	Mon: 1,
+	Tue: 2,
+	Wed: 3,
+	Thu: 4,
+	Fri: 5,
+	Sat: 6,
+	Sun: 7
+};
+
+/** Día de la semana (1 lunes … 7 domingo) y minuto del día de `fecha` en la zona horaria `zona` */
+export function momentoEnZona(
+	fecha: Date,
+	zona: string = ZONA_HORARIA_POR_DEFECTO
+): { dia: DiaSemana; minuto: number } {
+	let formato = formatos.get(zona);
+	if (!formato) {
+		formato = new Intl.DateTimeFormat('en-US', {
+			timeZone: zona,
+			weekday: 'short',
+			hour: '2-digit',
+			minute: '2-digit',
+			hourCycle: 'h23'
+		});
+		formatos.set(zona, formato);
+	}
+	const partes = Object.fromEntries(formato.formatToParts(fecha).map((p) => [p.type, p.value]));
+	return {
+		dia: DIA_EN[partes.weekday],
+		minuto: (Number(partes.hour) % 24) * 60 + Number(partes.minute)
+	};
+}
+
+/** Día de la semana de `fecha` en la zona horaria del lugar (1 lunes … 7 domingo) */
+export function diaSemanaDe(fecha: Date, zona: string = ZONA_HORARIA_POR_DEFECTO): DiaSemana {
+	return momentoEnZona(fecha, zona).dia;
 }
 
 /** Franjas de cada día, ordenadas por hora de inicio */
@@ -70,17 +146,17 @@ export interface EstadoApertura {
 }
 
 /**
- * Si el lugar está abierto ahora y hasta cuándo, o cuándo vuelve a abrir. Usa la hora local del
- * visitante. null si la ubicación no tiene horarios.
+ * Si el lugar está abierto ahora y hasta cuándo, o cuándo vuelve a abrir, con la hora del lugar
+ * (`zona`, ver `zonaHorariaDe`). null si la ubicación no tiene horarios.
  */
 export function estadoApertura(
 	horarios: Franja[],
-	ahora: Date = new Date()
+	ahora: Date = new Date(),
+	zona: string = ZONA_HORARIA_POR_DEFECTO
 ): EstadoApertura | null {
 	if (horarios.length === 0) return null;
 	const porDia = horariosPorDia(horarios);
-	const hoy = diaSemanaDe(ahora);
-	const minuto = ahora.getHours() * 60 + ahora.getMinutes();
+	const { dia: hoy, minuto } = momentoEnZona(ahora, zona);
 
 	const franjasHoy = porDia.get(hoy) ?? [];
 	const actual = franjasHoy.find(

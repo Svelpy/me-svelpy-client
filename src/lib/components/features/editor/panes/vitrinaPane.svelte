@@ -202,9 +202,11 @@
 				}}
 			>
 				{#snippet fila(categoria: VitrinaCategoria)}
+					{@const cantidad = vitrina.items.filter((i) => i.categoria_id === categoria.id).length}
 					<p class="truncate font-medium">{categoria.nombre}</p>
 					<p class="text-xs text-light-two_d dark:text-dark-two_d">
-						{vitrina.items.filter((i) => i.categoria_id === categoria.id).length} ítems
+						{cantidad}
+						{cantidad === 1 ? 'ítem' : 'ítems'}
 					</p>
 				{/snippet}
 				{#snippet formulario({
