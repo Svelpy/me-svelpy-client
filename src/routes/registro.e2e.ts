@@ -120,3 +120,18 @@ test.describe('Registro propio', () => {
 		await expect(page.getByLabel(/^Correo/)).toHaveValue('lucas@me.test');
 	});
 });
+
+test.describe('Registro en el celular', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('el título es corto y deja ver la tarjeta que se arma y el botón sin bajar', async ({
+		page
+	}) => {
+		await apiFalsa(page);
+		await page.goto('/auth/sign-up');
+		await expect(page.getByRole('heading', { level: 1, name: 'Elige tu enlace' })).toBeVisible();
+		await expect(page.getByText('después solo lo cambia soporte')).toBeVisible();
+		await expect(page.locator('[data-lugar="0"]').getByText('Guardar contacto')).toBeInViewport();
+		await expect(page.getByRole('button', { name: 'Continuar' })).toBeInViewport();
+	});
+});

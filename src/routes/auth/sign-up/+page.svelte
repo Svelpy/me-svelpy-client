@@ -200,7 +200,8 @@
 			<div class="mx-auto my-auto w-full max-w-[27rem] py-4 lg:py-12">
 				<VistaPreviaRegistro {slug} {prefijo} {nombres} {apellidos} {cargo} {rubro} movil />
 
-				<!-- Dónde está: tres tramos, el naranja es lo recorrido -->
+				<!-- Dónde está: tres tramos, el naranja es lo recorrido. En el celular el título y su texto van
+				     chicos: el espacio queda para la tarjeta que se arma -->
 				<div class="flex items-center justify-between gap-4">
 					<p class="text-sm font-medium text-light-two_d dark:text-dark-two_d">
 						Paso {paso} de {TOTAL_PASOS}
@@ -232,21 +233,23 @@
 					{/each}
 				</div>
 
-				<form onsubmit={enviar} novalidate class="mt-8 lg:mt-10">
+				<form onsubmit={enviar} novalidate class="mt-5 lg:mt-10">
 					{#key paso}
 						<div in:fly={{ x: 16, duration: sinMovimiento ? 0 : 220 }}>
 							<h1
 								bind:this={titulo}
 								tabindex="-1"
-								class="font-display text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.02em] text-balance outline-none sm:text-[2.625rem]"
+								class="font-display text-2xl leading-[1.1] font-semibold tracking-[-0.02em] text-balance outline-none lg:text-[2.625rem]"
 							>
 								{PASOS[paso].titulo}
 							</h1>
-							<p class="mt-3 text-[0.9375rem] text-pretty text-light-two_d dark:text-dark-two_d">
+							<p
+								class="mt-1.5 text-sm text-pretty text-light-two_d lg:mt-3 lg:text-[0.9375rem] dark:text-dark-two_d"
+							>
 								{PASOS[paso].texto}
 							</p>
 
-							<div class="mt-8 space-y-5">
+							<div class="mt-5 space-y-5 lg:mt-8">
 								{#if errorGeneral}<AlertBox variant="error">{errorGeneral}</AlertBox>{/if}
 
 								{#if paso === 1}
@@ -360,7 +363,7 @@
 						variant="accent"
 						size="lg"
 						fullWidth
-						class="mt-8"
+						class="mt-6 lg:mt-8"
 						loading={paso === 3 ? estado.enviando : revisandoEnlace}
 					>
 						{paso === 3 ? 'Crear mi tarjeta' : 'Continuar'}
