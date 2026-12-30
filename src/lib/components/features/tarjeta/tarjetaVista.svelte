@@ -12,6 +12,8 @@
 	import type { SeccionClave, TarjetaPublica } from '#lib/interfaces/index.ts';
 	import { QrCode } from '#lib/components/ui/index.ts';
 	import { cn } from '#lib/utils/cn.ts';
+	import { downloadBlob } from '#lib/utils/download.ts';
+	import { extensionQr, qrComoImagen } from '#lib/utils/qrImagen.ts';
 	import { enlaceAgenda, nombreCompleto, tituloSeccion } from '#lib/utils/tarjeta.ts';
 	import { variablesTema } from '#lib/utils/temaTarjeta.ts';
 	import { urlPublicaTarjeta, urlQrTarjeta } from '#lib/utils/urlPublica.ts';
@@ -95,18 +97,10 @@
 		setTimeout(() => (aviso = ''), 3500);
 	}
 
-	function descargarQr() {
-		const svg = document.querySelector<SVGElement>('[data-qr-tarjeta] svg');
-		if (!svg) return;
-		const marcado = svg.outerHTML.includes('xmlns=')
-			? svg.outerHTML
-			: svg.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-		const blob = new Blob([marcado], { type: 'image/svg+xml' });
-		const enlace = document.createElement('a');
-		enlace.href = URL.createObjectURL(blob);
-		enlace.download = `${tarjeta.slug}-qr.svg`;
-		enlace.click();
-		setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+	/** Imagen (WebP; PNG donde no hay WebP) que se abre en la galería y se escanea */
+	async function descargarQr() {
+		const imagen = await qrComoImagen(urlQr);
+		downloadBlob(imagen, `${tarjeta.slug}-qr.${extensionQr(imagen.type)}`);
 	}
 </script>
 
@@ -229,13 +223,11 @@
 		onClose={() => (hoja = null)}
 	>
 		<div class="rounded-2xl bg-white p-4" data-qr-contenedor>
-			<span data-qr-tarjeta class="contents">
-				<QrCode
-					value={urlQr}
-					label="Código QR que abre la tarjeta de {nombreCompleto(tarjeta)}"
-					class="mx-auto w-full max-w-64"
-				/>
-			</span>
+			<QrCode
+				value={urlQr}
+				label="Código QR que abre la tarjeta de {nombreCompleto(tarjeta)}"
+				class="mx-auto w-full max-w-64"
+			/>
 		</div>
 		<p class="mt-3 text-center text-sm text-t-texto-sec">
 			Escanéalo con la cámara del celular para abrir esta tarjeta.

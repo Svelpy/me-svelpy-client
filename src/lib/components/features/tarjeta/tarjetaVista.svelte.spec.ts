@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { aPublica } from '#lib/utils/tarjeta.ts';
 import { tarjetaCompletaDePrueba, tarjetaDePrueba } from './tarjetaDePrueba.ts';
@@ -40,6 +40,29 @@ describe('TarjetaVista', () => {
 		});
 		await expect.element(screen.getByRole('button', { name: 'Pagar con QR' })).toBeVisible();
 		await expect.element(screen.getByRole('link', { name: 'Agendar cita' })).toBeVisible();
+	});
+
+	it('«Descargar QR» entrega una imagen WebP, no un SVG', async () => {
+		let descarga: { nombre: string; tipo: string } | undefined;
+		const crear = vi.spyOn(URL, 'createObjectURL');
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+			this: HTMLAnchorElement
+		) {
+			const blob = crear.mock.calls.at(-1)?.[0] as Blob;
+			descarga = { nombre: this.download, tipo: blob.type };
+		});
+		try {
+			const tarjeta = tarjetaDePrueba();
+			const screen = await render(TarjetaVista, { tarjeta });
+			await screen.getByRole('button', { name: 'Código QR' }).click();
+			await screen.getByRole('button', { name: 'Descargar QR' }).click();
+			await expect
+				.poll(() => descarga)
+				.toEqual({ nombre: `${tarjeta.slug}-qr.webp`, tipo: 'image/webp' });
+		} finally {
+			click.mockRestore();
+			crear.mockRestore();
+		}
 	});
 
 	it.each(['arriba', 'abajo', 'izquierda', 'derecha'] as const)(
