@@ -3,6 +3,8 @@ import { TEMA_PRESETS } from './temasTarjeta.config.ts';
 import { esTipografiaValida } from './tipografiasTarjeta.config.ts';
 import {
 	buscarRubro,
+	ejemploEtiquetaTelefono,
+	ejemploNombreUbicacion,
 	GRUPOS_RUBRO,
 	normalizarTexto,
 	RUBRO_GENERICO,
@@ -81,5 +83,21 @@ describe('ejemplos de los campos según el rubro', () => {
 
 	it('un rubro fuera del catálogo usa ejemplos genéricos', () => {
 		expect(valoresDeRubro('Restauración de pianos').ejemploCargo).toBe(RUBRO_GENERICO.ejemploCargo);
+		expect(ejemploNombreUbicacion('Restauración de pianos')).toBe('Oficina Norte');
+		expect(ejemploEtiquetaTelefono(null)).toBe('Celular, Oficina…');
+	});
+
+	it('el teléfono y la ubicación nombran el lugar del rubro, no un consultorio', () => {
+		expect(ejemploEtiquetaTelefono('Salón de belleza')).toBe('Celular, Salón…');
+		expect(ejemploNombreUbicacion('Salón de belleza')).toBe('Salón Norte');
+		expect(ejemploNombreUbicacion('Taller mecánico')).toBe('Taller Norte');
+		expect(ejemploNombreUbicacion('Pediatría')).toBe('Consultorio Norte');
+		expect(ejemploNombreUbicacion('Veterinaria')).toBe('Clínica Norte');
+		const fueraDeSalud = RUBROS.filter(
+			(rubro) => !['Salud', 'Salud mental y bienestar'].includes(rubro.grupo)
+		);
+		for (const rubro of fueraDeSalud) {
+			expect(rubro.ejemploLugar, rubro.nombre).not.toMatch(/consultorio/i);
+		}
 	});
 });

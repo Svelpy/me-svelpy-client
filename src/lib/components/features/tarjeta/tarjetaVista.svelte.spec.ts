@@ -77,7 +77,7 @@ describe('TarjetaVista', () => {
 			})
 		});
 		await expect
-			.element(screen.getByRole('img', { name: 'Retrato de Dra. Lucía Prueba' }))
+			.element(screen.getByRole('img', { name: 'Imagen de la presentación de Dra. Lucía Prueba' }))
 			.toHaveAttribute('src', 'https://res.cloudinary.com/demo/presentacion.jpg');
 		await expect.element(screen.getByRole('heading', { name: 'Acerca de mí' })).toBeVisible();
 	});

@@ -1,5 +1,10 @@
+import { valoresDeRubro } from '#lib/config/rubros.config.ts';
 import { TEMA_PRESETS, TEMAS_TARJETA } from '#lib/config/temasTarjeta.config.ts';
-import { familiaCss, tipografiaPorId } from '#lib/config/tipografiasTarjeta.config.ts';
+import {
+	familiaCss,
+	tipografiaPorId,
+	TIPOGRAFIA_POR_DEFECTO
+} from '#lib/config/tipografiasTarjeta.config.ts';
 import type {
 	TarjetaTheme,
 	TarjetaThemeColores,
@@ -89,4 +94,43 @@ export function variablesTema(tema: TarjetaThemeColores, tipografiaId: number): 
 	return Object.entries(variables)
 		.map(([nombre, valor]) => `${nombre}:${valor}`)
 		.join(';');
+}
+
+/** Qué hacer con el tema cuando la tarjeta cambia de rubro */
+export interface SugerenciaTemaRubro {
+	/**
+	 * `aplicar`: el tema seguía siendo el que sugería el rubro anterior, así que sigue al nuevo.
+	 * `ofrecer`: la persona lo eligió o lo personalizó; se le propone el nuevo sin pisarlo.
+	 */
+	modo: 'aplicar' | 'ofrecer';
+	preset: TemaPreset;
+	/** Lo que hay que enviar en `PATCH /tarjeta-themes/{id}` para pasar al tema del rubro */
+	cambios: TarjetaThemeUpdateRequest;
+}
+
+/**
+ * El tema que corresponde al nuevo rubro de una tarjeta. null si no hay nada que cambiar: el rubro
+ * nuevo sugiere lo mismo que el anterior, o el tema ya es el del rubro nuevo.
+ */
+export function temaAlCambiarRubro(
+	theme: TarjetaTheme,
+	rubroAnterior: string | null | undefined,
+	rubroNuevo: string | null | undefined
+): SugerenciaTemaRubro | null {
+	const anterior = valoresDeRubro(rubroAnterior);
+	const nuevo = valoresDeRubro(rubroNuevo);
+	if (anterior.preset === nuevo.preset && anterior.tipografia === nuevo.tipografia) return null;
+
+	const cambios = cambiosDeTema(theme, {
+		...TEMAS_TARJETA[nuevo.preset].colores,
+		tipografia: nuevo.tipografia
+	});
+	if (Object.keys(cambios).length === 0) return null;
+
+	// La tipografía por defecto también cuenta como "sin tocar": es la que queda si al crear la
+	// tarjeta no se pudo aplicar la del rubro
+	const tipografiaSinTocar =
+		theme.tipografia === anterior.tipografia || theme.tipografia === TIPOGRAFIA_POR_DEFECTO;
+	const sinTocar = presetCoincidente(theme) === anterior.preset && tipografiaSinTocar;
+	return { modo: sinTocar ? 'aplicar' : 'ofrecer', preset: nuevo.preset, cambios };
 }

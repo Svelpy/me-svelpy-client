@@ -8,7 +8,7 @@ export interface TarjetaContactoPublico {
 	tipo: ContactoTipo;
 	/** Número, correo o URL */
 	valor: string;
-	/** Celular, Consultorio… */
+	/** Celular, Salón, Oficina… */
 	etiqueta: string | null;
 	/** Solo en teléfonos: el número tiene WhatsApp */
 	is_wpp: boolean;

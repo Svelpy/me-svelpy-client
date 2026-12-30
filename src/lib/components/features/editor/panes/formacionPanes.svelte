@@ -13,7 +13,7 @@
 		TarjetaFaqInput
 	} from '#lib/interfaces/index.ts';
 	import { valoresDeRubro } from '#lib/config/rubros.config.ts';
-	import { anioDe, ordenar } from '#lib/utils/tarjeta.ts';
+	import { ordenar, periodoEstudio } from '#lib/utils/tarjeta.ts';
 	import EditorPanel from '../editorPanel.svelte';
 	import { getEditor } from '../estadoEditor.svelte.ts';
 	import CertificacionForm from '../formularios/certificacionForm.svelte';
@@ -57,11 +57,10 @@
 				}}
 			>
 				{#snippet fila(estudio: TarjetaEducacion)}
+					{@const periodo = periodoEstudio(estudio)}
 					<p class="truncate font-medium">{estudio.titulo ?? estudio.institucion}</p>
 					<p class="truncate text-xs text-light-two_d dark:text-dark-two_d">
-						{estudio.titulo ? estudio.institucion : ''}{estudio.fecha_inicio
-							? ` (${anioDe(estudio.fecha_inicio)}–${estudio.is_actual ? 'actualidad' : (anioDe(estudio.fecha_fin) ?? '')})`
-							: ''}
+						{estudio.titulo ? estudio.institucion : ''}{periodo ? ` (${periodo})` : ''}
 					</p>
 				{/snippet}
 				{#snippet formulario({

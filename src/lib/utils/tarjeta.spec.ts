@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { tarjetaCompletaDePrueba } from '#lib/components/features/tarjeta/tarjetaDePrueba.ts';
 import type { VitrinaCompleta, VitrinaItem } from '#lib/interfaces/index.ts';
-import { aPublica, formatearPrecio, numeroDe } from './tarjeta.ts';
+import { aPublica, formatearPrecio, numeroDe, periodoEstudio } from './tarjeta.ts';
 
 const FECHA = '2026-01-15T12:00:00.000Z';
 
@@ -94,5 +94,27 @@ describe('precios', () => {
 		expect(numeroDe(null)).toBeNull();
 		expect(numeroDe('abc')).toBeNull();
 		expect(formatearPrecio('250.00', 'BOB')).toBe(formatearPrecio(250, 'BOB'));
+	});
+});
+
+describe('periodoEstudio', () => {
+	const estudio = (fecha_inicio: string | null, fecha_fin: string | null, is_actual = false) => ({
+		fecha_inicio,
+		fecha_fin,
+		is_actual
+	});
+
+	it('muestra un solo año cuando empieza y termina el mismo año', () => {
+		expect(periodoEstudio(estudio('2018-02-01', '2018-11-30'))).toBe('2018');
+	});
+
+	it('muestra el rango, o hasta la actualidad', () => {
+		expect(periodoEstudio(estudio('2016-03-01', '2020-12-15'))).toBe('2016–2020');
+		expect(periodoEstudio(estudio('2021-03-01', null, true))).toBe('2021–actualidad');
+	});
+
+	it('con una sola fecha muestra ese año, y sin fechas nada', () => {
+		expect(periodoEstudio(estudio('2019-01-01', null))).toBe('2019');
+		expect(periodoEstudio(estudio(null, null))).toBeNull();
 	});
 });

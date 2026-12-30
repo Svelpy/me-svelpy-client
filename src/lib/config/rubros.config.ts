@@ -26,6 +26,11 @@ export interface GrupoRubro {
 	ejemploCargo: string;
 	/** Ejemplo de la primera pregunta frecuente en el editor */
 	ejemploPregunta: string;
+	/**
+	 * Cómo se llama el lugar donde atiende ("Consultorio", "Salón", "Taller"…): da los ejemplos de la
+	 * etiqueta del teléfono y del nombre de la ubicación en el editor
+	 */
+	ejemploLugar: string;
 }
 
 /** Grupo del catálogo con sus rubros y los que muestra la lista antes de escribir */
@@ -54,6 +59,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Consultora independiente',
 		ejemploPregunta: '¿Atienden fuera del horario de oficina?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Profesional independiente', 'Negocio local', 'Empresa'],
 		rubros: [
 			'Profesional independiente',
@@ -73,6 +79,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'Physician',
 		ejemploCargo: 'Médica general',
 		ejemploPregunta: '¿Atienden con seguro médico?',
+		ejemploLugar: 'Consultorio',
 		destacados: ['Medicina general', 'Odontología', 'Pediatría'],
 		rubros: [
 			'Medicina general',
@@ -124,7 +131,7 @@ const GRUPOS: GrupoConRubros[] = [
 			['Acupuntura', { schema: 'MedicalBusiness', preset: 'natural' }],
 			['Optometría', { schema: 'Optician' }],
 			['Óptica', { schema: 'Optician', tituloVitrina: 'Productos' }],
-			['Farmacia', { schema: 'Pharmacy', tituloVitrina: 'Productos' }],
+			['Farmacia', { schema: 'Pharmacy', tituloVitrina: 'Productos', ejemploLugar: 'Sucursal' }],
 			['Laboratorio clínico', { schema: 'DiagnosticLab', tituloVitrina: 'Análisis' }],
 			['Bioquímica', { schema: 'DiagnosticLab', tituloVitrina: 'Análisis' }],
 			['Imagenología y radiología', { schema: 'DiagnosticLab', tituloVitrina: 'Estudios' }],
@@ -140,6 +147,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'MedicalBusiness',
 		ejemploCargo: 'Psicóloga clínica',
 		ejemploPregunta: '¿Las sesiones pueden ser en línea?',
+		ejemploLugar: 'Consultorio',
 		destacados: ['Psicología', 'Coaching de vida'],
 		rubros: [
 			'Psicología',
@@ -164,6 +172,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'Attorney',
 		ejemploCargo: 'Abogada civil y de familia',
 		ejemploPregunta: '¿Cuánto cuesta la primera consulta?',
+		ejemploLugar: 'Estudio',
 		destacados: ['Abogacía', 'Notaría de fe pública'],
 		rubros: [
 			'Abogacía',
@@ -191,6 +200,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'AccountingService',
 		ejemploCargo: 'Contadora pública',
 		ejemploPregunta: '¿Llevan la contabilidad de empresas pequeñas?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Contaduría pública', 'Seguros'],
 		rubros: [
 			'Contaduría pública',
@@ -215,6 +225,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'RealEstateAgent',
 		ejemploCargo: 'Agente inmobiliaria',
 		ejemploPregunta: '¿Ayudan con los trámites de compra?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Inmobiliaria', 'Agente inmobiliario', 'Bienes raíces'],
 		rubros: [
 			'Agente inmobiliario',
@@ -238,6 +249,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Arquitecta',
 		ejemploPregunta: '¿Hacen el diseño y también la obra?',
+		ejemploLugar: 'Estudio',
 		destacados: ['Arquitectura', 'Diseño de interiores'],
 		rubros: [
 			'Arquitectura',
@@ -258,6 +270,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'HomeAndConstructionBusiness',
 		ejemploCargo: 'Constructor de obras civiles',
 		ejemploPregunta: '¿Dan presupuesto sin costo?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Construcción', 'Electricidad', 'Plomería'],
 		rubros: [
 			['Construcción', { schema: 'GeneralContractor', tituloVitrina: 'Obras' }],
@@ -285,6 +298,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Ingeniera civil',
 		ejemploPregunta: '¿Firman planos para la alcaldía?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Ingeniería civil', 'Ingeniería industrial'],
 		rubros: [
 			'Ingeniería civil',
@@ -308,6 +322,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Desarrolladora web',
 		ejemploPregunta: '¿Cuánto tarda un proyecto?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Desarrollo de software', 'Soporte técnico informático'],
 		rubros: [
 			'Desarrollo de software',
@@ -336,6 +351,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Community manager',
 		ejemploPregunta: '¿Qué incluye el plan mensual?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Marketing digital', 'Diseño gráfico'],
 		rubros: [
 			'Marketing digital',
@@ -361,6 +377,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'EducationalOrganization',
 		ejemploCargo: 'Profesora de inglés',
 		ejemploPregunta: '¿Las clases son presenciales o en línea?',
+		ejemploLugar: 'Sede',
 		destacados: ['Clases particulares', 'Idiomas'],
 		rubros: [
 			['Docencia', { schema: 'ProfessionalService' }],
@@ -390,12 +407,13 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'BeautySalon',
 		ejemploCargo: 'Estilista',
 		ejemploPregunta: '¿Hay que reservar con anticipación?',
+		ejemploLugar: 'Salón',
 		destacados: ['Salón de belleza', 'Peluquería', 'Barbería'],
 		rubros: [
 			'Salón de belleza',
 			['Peluquería', { schema: 'HairSalon' }],
 			['Peluquería y colorimetría', { schema: 'HairSalon' }],
-			['Barbería', { schema: 'HairSalon', preset: 'oscuro', tipografia: 9 }],
+			['Barbería', { schema: 'HairSalon', preset: 'oscuro', tipografia: 9, ejemploLugar: 'Local' }],
 			'Estética facial y corporal',
 			['Manicura y pedicura', { schema: 'NailSalon' }],
 			'Maquillaje profesional',
@@ -416,6 +434,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'SportsActivityLocation',
 		ejemploCargo: 'Entrenador personal',
 		ejemploPregunta: '¿La primera clase es de prueba?',
+		ejemploLugar: 'Sede',
 		destacados: ['Gimnasio', 'Entrenamiento personal'],
 		rubros: [
 			['Entrenamiento personal', { schema: 'ProfessionalService' }],
@@ -441,6 +460,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'Restaurant',
 		ejemploCargo: 'Chef y repostera',
 		ejemploPregunta: '¿Hacen envíos a domicilio?',
+		ejemploLugar: 'Sucursal',
 		destacados: ['Restaurante', 'Cafetería', 'Panadería y pastelería'],
 		rubros: [
 			'Restaurante',
@@ -475,6 +495,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'TravelAgency',
 		ejemploCargo: 'Guía de turismo',
 		ejemploPregunta: '¿Los tours incluyen transporte?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Agencia de viajes', 'Hotel'],
 		rubros: [
 			'Agencia de viajes',
@@ -499,6 +520,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Organizadora de eventos',
 		ejemploPregunta: '¿Con cuánto tiempo hay que reservar?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Organización de eventos', 'Salón de eventos'],
 		rubros: [
 			'Organización de eventos',
@@ -521,6 +543,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Fotógrafo de bodas',
 		ejemploPregunta: '¿Cuándo se entregan las fotos?',
+		ejemploLugar: 'Estudio',
 		destacados: ['Fotografía de eventos', 'Video y producción audiovisual'],
 		rubros: [
 			'Fotografía de bodas',
@@ -542,6 +565,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Músico y docente',
 		ejemploPregunta: '¿Tocan en eventos privados?',
+		ejemploLugar: 'Estudio',
 		destacados: ['Músico', 'Clases de música'],
 		rubros: [
 			'Músico',
@@ -567,6 +591,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ClothingStore',
 		ejemploCargo: 'Diseñadora de modas',
 		ejemploPregunta: '¿Hacen prendas a medida?',
+		ejemploLugar: 'Tienda',
 		destacados: ['Boutique', 'Diseño de modas'],
 		rubros: [
 			['Diseño de modas', { schema: 'ProfessionalService' }],
@@ -588,6 +613,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'Store',
 		ejemploCargo: 'Gerente de tienda',
 		ejemploPregunta: '¿Hacen envíos a otras ciudades?',
+		ejemploLugar: 'Tienda',
 		destacados: ['Tienda en línea', 'Tienda de abarrotes', 'Distribuidora'],
 		rubros: [
 			'Tienda en línea',
@@ -617,6 +643,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'AutoRepair',
 		ejemploCargo: 'Mecánico automotriz',
 		ejemploPregunta: '¿Dan garantía por el trabajo?',
+		ejemploLugar: 'Taller',
 		destacados: ['Taller mecánico', 'Venta de vehículos'],
 		rubros: [
 			'Taller mecánico',
@@ -642,6 +669,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Transportista',
 		ejemploPregunta: '¿Hacen envíos a todo el país?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Transporte de carga', 'Delivery'],
 		rubros: [
 			'Logística',
@@ -664,9 +692,10 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Médica veterinaria',
 		ejemploPregunta: '¿Atienden emergencias?',
+		ejemploLugar: 'Local',
 		destacados: ['Veterinaria', 'Agronomía'],
 		rubros: [
-			['Veterinaria', { schema: 'VeterinaryCare', tipografia: 4 }],
+			['Veterinaria', { schema: 'VeterinaryCare', tipografia: 4, ejemploLugar: 'Clínica' }],
 			['Peluquería canina', { schema: 'LocalBusiness', tipografia: 4 }],
 			['Tienda de mascotas', { schema: 'PetStore', tituloVitrina: 'Productos', tipografia: 4 }],
 			'Adiestramiento canino',
@@ -688,6 +717,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'LocalBusiness',
 		ejemploCargo: 'Electricista',
 		ejemploPregunta: '¿Hacen visitas a domicilio?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Limpieza', 'Mantenimiento'],
 		rubros: [
 			'Limpieza',
@@ -713,6 +743,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Consultor de empresas',
 		ejemploPregunta: '¿Cómo es la primera reunión?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Consultoría empresarial', 'Recursos humanos'],
 		rubros: [
 			'Consultoría empresarial',
@@ -739,6 +770,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'ProfessionalService',
 		ejemploCargo: 'Técnico en seguridad electrónica',
 		ejemploPregunta: '¿Instalan cámaras en casas?',
+		ejemploLugar: 'Oficina',
 		destacados: ['Seguridad privada', 'Cámaras y alarmas'],
 		rubros: [
 			'Seguridad privada',
@@ -757,6 +789,7 @@ const GRUPOS: GrupoConRubros[] = [
 		schema: 'NGO',
 		ejemploCargo: 'Coordinadora de voluntariado',
 		ejemploPregunta: '¿Cómo puedo participar?',
+		ejemploLugar: 'Sede',
 		destacados: ['Fundación', 'Organización sin fines de lucro'],
 		rubros: [
 			'Organización sin fines de lucro',
@@ -802,7 +835,8 @@ export const RUBRO_GENERICO: Omit<Rubro, 'nombre' | 'grupo'> = {
 	tituloVitrina: 'Servicios',
 	schema: 'ProfessionalService',
 	ejemploCargo: 'Tu profesión o especialidad',
-	ejemploPregunta: '¿Cómo puedo contratar tus servicios?'
+	ejemploPregunta: '¿Cómo puedo contratar tus servicios?',
+	ejemploLugar: 'Oficina'
 };
 
 /** Compara sin mayúsculas ni tildes: "pediatria" encuentra "Pediatría" */
@@ -839,4 +873,19 @@ export function valoresDeRubro(nombre: string | null | undefined): Omit<Rubro, '
 /** Tipo Schema.org del negocio para el JSON-LD */
 export function schemaDeRubro(nombre: string | null | undefined): string {
 	return valoresDeRubro(nombre).schema;
+}
+
+/** Ejemplo de la etiqueta de un teléfono: "Celular, Salón…" */
+export function ejemploEtiquetaTelefono(rubro: string | null | undefined): string {
+	return `Celular, ${valoresDeRubro(rubro).ejemploLugar}…`;
+}
+
+/** Ejemplo del nombre de una ubicación: "Salón Norte" */
+export function ejemploNombreUbicacion(rubro: string | null | undefined): string {
+	return `${valoresDeRubro(rubro).ejemploLugar} Norte`;
+}
+
+/** El lugar donde atiende, para usar dentro de una frase: "tu salón", "tu consultorio" */
+export function lugarDeRubro(rubro: string | null | undefined): string {
+	return valoresDeRubro(rubro).ejemploLugar.toLowerCase();
 }
