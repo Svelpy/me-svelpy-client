@@ -42,5 +42,7 @@
 	aria-hidden={label ? undefined : 'true'}
 	class={cn('block bg-white', className)}
 >
+	<!-- El fondo va dentro del SVG: descargado como archivo, sin él queda transparente -->
+	<rect x={-MARGIN} y={-MARGIN} width={qr.size} height={qr.size} fill="#fff" />
 	<path d={qr.path} fill="#000" />
 </svg>
