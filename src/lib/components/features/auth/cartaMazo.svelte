@@ -1,7 +1,7 @@
 <!--
 	Una carta del mazo: la tarjeta pública de verdad (`TarjetaVista`), con el ancho de un celular y a
 	escala, vista por una ventana del alto de la carta. Se ve lo primero que ve quien la abre: portada,
-	nombre, accesos rápidos, «Guardar contacto» y el botón flotante. Decorativa e inerte.
+	nombre, «Guardar contacto» y el botón flotante. Decorativa e inerte.
 -->
 <script lang="ts">
 	import type { TarjetaPublica } from '#lib/interfaces/index.ts';

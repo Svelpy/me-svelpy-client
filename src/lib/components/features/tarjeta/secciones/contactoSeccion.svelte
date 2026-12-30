@@ -1,17 +1,12 @@
 <script lang="ts">
 	import {
-		CalendarEventIcon,
 		MailIcon,
 		PhoneIcon,
 		QrcodeIcon,
 		WhatsappIcon,
 		WorldWwwIcon
 	} from '#lib/icons/outline/index.ts';
-	import type {
-		IconoForma,
-		TarjetaContactoPublico,
-		TarjetaSocialPublica
-	} from '#lib/interfaces/index.ts';
+	import type { IconoForma, TarjetaContactoPublico } from '#lib/interfaces/index.ts';
 	import { CONTACTO_TIPO_LABEL } from '#lib/constants/data.ts';
 	import { hrefContacto, urlSinProtocolo, whatsappUrl } from '#lib/utils/contacto.ts';
 	import TarjetaBoton from '../ui/tarjetaBoton.svelte';
@@ -22,13 +17,11 @@
 		titulo: string;
 		contactos: TarjetaContactoPublico[];
 		forma: IconoForma;
-		/** Enlace para agendar citas (Calendly, Doctoralia), si tiene */
-		agenda?: TarjetaSocialPublica;
 		/** Abre el QR de pago; sin él no hay botón */
 		onPagar?: () => void;
 	}
 
-	let { titulo, contactos, forma, agenda, onPagar }: Props = $props();
+	let { titulo, contactos, forma, onPagar }: Props = $props();
 
 	const iconos = { phone: PhoneIcon, email: MailIcon, website: WorldWwwIcon };
 </script>
@@ -73,24 +66,11 @@
 		</ul>
 	{/if}
 
-	{#if agenda || onPagar}
-		<div class={['grid gap-2 @sm:grid-cols-2', contactos.length > 0 && 'mt-3']}>
-			{#if agenda}
-				<TarjetaBoton
-					href={agenda.url}
-					externo
-					variante="contorno"
-					fullWidth
-					icono={CalendarEventIcon}
-				>
-					Agendar cita
-				</TarjetaBoton>
-			{/if}
-			{#if onPagar}
-				<TarjetaBoton variante="contorno" fullWidth icono={QrcodeIcon} onclick={onPagar}>
-					Pagar con QR
-				</TarjetaBoton>
-			{/if}
+	{#if onPagar}
+		<div class={contactos.length > 0 ? 'mt-3' : undefined}>
+			<TarjetaBoton variante="contorno" fullWidth icono={QrcodeIcon} onclick={onPagar}>
+				Pagar con QR
+			</TarjetaBoton>
 		</div>
 	{/if}
 </TarjetaSeccion>

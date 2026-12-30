@@ -31,15 +31,35 @@ describe('TarjetaVista', () => {
 		expect(titulos(screen.container)).toEqual(['Dudas frecuentes', 'Contacto']);
 	});
 
-	it('el QR de pago y la agenda se ofrecen en Contacto', async () => {
+	it('muestra cada dato una sola vez, en su sección', async () => {
+		const base = tarjetaDePrueba();
 		const screen = await render(TarjetaVista, {
-			tarjeta: tarjetaDePrueba({
+			tarjeta: {
+				...base,
 				qr_pago_url: 'https://res.cloudinary.com/demo/qr.png',
+				contactos: [
+					...base.contactos,
+					{
+						id: 'c2',
+						tipo: 'email',
+						valor: 'lucia@prueba.test',
+						etiqueta: null,
+						is_wpp: false,
+						is_primary: true
+					}
+				] as never,
 				redes: [{ id: 'r1', red: 'calendly', url: 'https://calendly.com/lucia', username: null }]
-			})
+			}
 		});
 		await expect.element(screen.getByRole('button', { name: 'Pagar con QR' })).toBeVisible();
-		await expect.element(screen.getByRole('link', { name: 'Agendar cita' })).toBeVisible();
+		await expect.element(screen.getByRole('link', { name: /Agendar cita/ })).toBeVisible();
+
+		const enlaces = (selector: string) =>
+			[...screen.container.querySelectorAll(selector)].map((a) => a.closest('section')?.id);
+		expect(enlaces('a[href^="tel:"]')).toEqual(['contacto']);
+		expect(enlaces('a[href^="mailto:"]')).toEqual(['contacto']);
+		expect(enlaces('a[href="https://calendly.com/lucia"]')).toEqual(['redes']);
+		expect(screen.container.querySelector('[aria-label="Accesos rápidos"]')).toBeNull();
 	});
 
 	it('«Descargar QR» entrega una imagen WebP, no un SVG', async () => {
@@ -184,50 +204,6 @@ describe('TarjetaVista', () => {
 		});
 		await expect.element(screen.getByText('Curso de 40 horas.')).toBeVisible();
 		await expect.element(screen.getByText('Tarija, Bolivia')).toBeVisible();
-	});
-
-	it('ofrece arriba los accesos rápidos que la tarjeta tiene', async () => {
-		const screen = await render(TarjetaVista, {
-			tarjeta: tarjetaDePrueba({
-				ubicaciones: [
-					{
-						id: 'u1',
-						nombre: 'Consultorio',
-						direccion: 'Calle Sucre 10',
-						ciudad: 'Tarija',
-						departamento: null,
-						pais: 'Bolivia',
-						maps_url: null,
-						lat: null,
-						lng: null,
-						orden: 0,
-						horarios: []
-					}
-				] as never
-			})
-		});
-		const accesos = screen.getByRole('list', { name: 'Accesos rápidos' });
-		await expect
-			.element(accesos.getByRole('link', { name: 'Escribir por WhatsApp' }))
-			.toBeVisible();
-		await expect
-			.element(accesos.getByRole('link', { name: 'Llamar al +591 70000000' }))
-			.toHaveAttribute('href', 'tel:+59170000000');
-		await expect
-			.element(accesos.getByRole('link', { name: 'Cómo llegar en Google Maps' }))
-			.toBeVisible();
-		// Sin correo ni agenda, no se ofrecen
-		expect(accesos.getByRole('link').all()).toHaveLength(3);
-	});
-
-	it('sin la sección Contacto visible no ofrece accesos a sus datos', async () => {
-		const base = tarjetaDePrueba();
-		const screen = await render(TarjetaVista, {
-			tarjeta: { ...base, secciones: base.secciones.filter((s) => s.clave !== 'contacto') }
-		});
-		await expect
-			.element(screen.getByRole('list', { name: 'Accesos rápidos' }))
-			.not.toBeInTheDocument();
 	});
 
 	it('recorta una presentación larga y la abre con «Leer más»', async () => {

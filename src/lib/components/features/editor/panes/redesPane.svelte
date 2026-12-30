@@ -59,7 +59,7 @@
 
 <EditorPanel
 	titulo="Redes"
-	descripcion="Tus perfiles y tus enlaces para agendar. Calendly y Doctoralia activan el botón «Agendar cita»."
+	descripcion="Tus perfiles y tus enlaces para agendar. Calendly y Doctoralia se muestran como «Agendar cita»."
 >
 	<TituloSeccion clave="redes" />
 	<form onsubmit={agregarEnlace} novalidate class="mt-6">

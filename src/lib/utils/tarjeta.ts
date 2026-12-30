@@ -6,10 +6,8 @@ import type {
 	TarjetaContactoPublico,
 	TarjetaPublica,
 	TarjetaResumen,
-	TarjetaSeccionPublica,
-	TarjetaSocialPublica
+	TarjetaSeccionPublica
 } from '#lib/interfaces/index.ts';
-import { REDES_AGENDA } from '#lib/constants/data.ts';
 
 /** Ayudas para leer una tarjeta: nombre, contactos principales, secciones y su forma pública */
 
@@ -70,11 +68,6 @@ export function contactoPrincipal<T extends TarjetaContactoPublico>(
 /** El teléfono con WhatsApp que se usa para consultas y el botón flotante */
 export function whatsappPrincipal<T extends TarjetaContactoPublico>(contactos: T[]): T | undefined {
 	return contactosDeTipo(contactos, 'phone').find((c) => c.is_wpp);
-}
-
-/** Primer enlace para agendar citas (Calendly, Doctoralia) */
-export function enlaceAgenda<T extends TarjetaSocialPublica>(redes: T[]): T | undefined {
-	return redes.find((r) => REDES_AGENDA.includes(r.red));
 }
 
 /** Título que se muestra: el propio de la tarjeta o el de la sección por defecto */

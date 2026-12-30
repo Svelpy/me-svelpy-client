@@ -53,21 +53,21 @@ test.describe('Tarjeta pública', () => {
 		expect(nodos.find((n) => n['@type'] === 'FAQPage')!.mainEntity).toHaveLength(3);
 	});
 
-	test('arriba ofrece escribir, llamar y ver dónde atiende, sin bajar', async ({ page }) => {
+	test('cada teléfono y correo aparece una sola vez, en Contacto', async ({ page }) => {
 		await page.goto(`/${SLUG}`);
-		const accesos = page.getByRole('list', { name: 'Accesos rápidos' });
-		await expect(accesos).toBeInViewport();
-		await expect(accesos.getByRole('link', { name: 'Escribir por WhatsApp' })).toHaveAttribute(
-			'href',
-			/^https:\/\/wa\.me\/59170000001/
-		);
-		await expect(accesos.getByRole('link', { name: 'Llamar al +59170000001' })).toHaveAttribute(
-			'href',
-			'tel:+59170000001'
-		);
-		// Con varias sedes, lleva a la sección para elegir
-		await accesos.getByRole('link', { name: 'Ver dónde atiende' }).click();
-		await expect(page.locator('#ubicacion')).toBeInViewport();
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		const contacto = page.locator('#contacto');
+		for (const { tipo, valor } of TARJETA_PUBLICA.contactos) {
+			if (tipo === 'website') continue;
+			const href = tipo === 'phone' ? `tel:${valor.replace(/\s/g, '')}` : `mailto:${valor}`;
+			await expect(page.locator(`a[href="${href}"]`)).toHaveCount(1);
+			await expect(contacto.locator(`a[href="${href}"]`)).toHaveCount(1);
+		}
+		await expect(page.getByRole('list', { name: 'Accesos rápidos' })).toHaveCount(0);
+		// El botón flotante sigue: es una acción, no repite el número a la vista
+		await expect(
+			page.getByRole('link', { name: 'Escribir por WhatsApp', exact: true })
+		).toBeVisible();
 	});
 
 	test('muestra las secciones visibles en su orden, con sus títulos propios', async ({ page }) => {

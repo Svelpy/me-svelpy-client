@@ -71,7 +71,7 @@ export const RED_SOCIAL_LABEL: Record<RedSocial, string> = {
 
 export const REDES_SOCIALES = Object.keys(RED_SOCIAL_LABEL) as RedSocial[];
 
-/** Redes que sirven para agendar: en la tarjeta se muestran como botón "Agendar cita" */
+/** Redes que sirven para agendar: en la sección Redes de la tarjeta dicen "Agendar cita" */
 export const REDES_AGENDA: readonly RedSocial[] = ['calendly', 'doctoralia'];
 
 export const DIA_SEMANA_LABEL: Record<DiaSemana, string> = {

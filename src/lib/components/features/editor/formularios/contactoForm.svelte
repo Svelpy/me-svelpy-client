@@ -116,7 +116,7 @@
 	{/if}
 	<Switch
 		label="Es el principal"
-		descripcion="Va primero en el contacto que se guarda, en los accesos rápidos y en el botón flotante."
+		descripcion="Va primero en el contacto que se guarda y en el botón flotante."
 		bind:checked={() => isPrimary, (marcado) => (principalElegido = marcado)}
 	/>
 </form>

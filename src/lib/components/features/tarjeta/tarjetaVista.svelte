@@ -14,11 +14,10 @@
 	import { cn } from '#lib/utils/cn.ts';
 	import { downloadBlob } from '#lib/utils/download.ts';
 	import { extensionQr, qrComoImagen } from '#lib/utils/qrImagen.ts';
-	import { enlaceAgenda, nombreCompleto, tituloSeccion } from '#lib/utils/tarjeta.ts';
+	import { nombreCompleto, tituloSeccion } from '#lib/utils/tarjeta.ts';
 	import { variablesTema } from '#lib/utils/temaTarjeta.ts';
 	import { urlPublicaTarjeta, urlQrTarjeta } from '#lib/utils/urlPublica.ts';
 	import GuardarContacto from './guardarContacto.svelte';
-	import AccesosRapidos from './accesosRapidos.svelte';
 	import AcercaSeccion from './secciones/acercaSeccion.svelte';
 	import CertificacionesSeccion from './secciones/certificacionesSeccion.svelte';
 	import ContactoSeccion from './secciones/contactoSeccion.svelte';
@@ -50,7 +49,6 @@
 	const url = $derived(urlPublicaTarjeta(tarjeta.slug));
 	// El QR abre /t/{id}: sigue funcionando impreso aunque la tarjeta cambie de enlace
 	const urlQr = $derived(urlQrTarjeta(tarjeta.id));
-	const agenda = $derived(enlaceAgenda(tarjeta.redes));
 	const publica = $derived(modo === 'publica');
 
 	let hoja = $state<'qr' | 'pago' | null>(null);
@@ -62,7 +60,7 @@
 			case 'acerca':
 				return !!tarjeta.acerca_de_mi?.trim() || !!tarjeta.photo_usuario_url;
 			case 'contacto':
-				return tarjeta.contactos.length > 0 || !!agenda || !!tarjeta.qr_pago_url;
+				return tarjeta.contactos.length > 0 || !!tarjeta.qr_pago_url;
 			case 'vitrina':
 				return tarjeta.vitrina.items.length > 0;
 			case 'ubicacion':
@@ -124,7 +122,6 @@
 			class="@4xl:sticky @4xl:top-12 @4xl:overflow-hidden @4xl:rounded-[1.75rem] @4xl:border @4xl:border-t-borde @4xl:bg-t-superficie @4xl:pb-7"
 		>
 			<TarjetaPortada {tarjeta} nivel={publica ? 'h1' : 'h2'} />
-			<AccesosRapidos {tarjeta} />
 			<GuardarContacto {tarjeta} {url} />
 		</div>
 
@@ -151,7 +148,6 @@
 							{titulo}
 							contactos={tarjeta.contactos}
 							forma={tema.icono_forma}
-							{agenda}
 							onPagar={tarjeta.qr_pago_url ? () => (hoja = 'pago') : undefined}
 						/>
 					{:else if seccion.clave === 'redes'}

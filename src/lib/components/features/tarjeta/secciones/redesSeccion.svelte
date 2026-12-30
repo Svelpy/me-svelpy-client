@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { RED_SOCIAL_LABEL } from '#lib/constants/data.ts';
+	import { RED_SOCIAL_LABEL, REDES_AGENDA } from '#lib/constants/data.ts';
 	import type { IconoForma, TarjetaSocialPublica } from '#lib/interfaces/index.ts';
 	import { ICONOS_RED } from '../iconosRed';
 	import TarjetaIcono from '../ui/tarjetaIcono.svelte';
@@ -27,7 +27,9 @@
 					<TarjetaIcono icono={ICONOS_RED[social.red]} {forma} variante="social" size="sm" />
 					<span class="min-w-0">
 						<span class="block font-semibold text-t-titulo">{RED_SOCIAL_LABEL[social.red]}</span>
-						{#if social.username}
+						{#if REDES_AGENDA.includes(social.red)}
+							<span class="block truncate text-sm text-t-texto-sec">Agendar cita</span>
+						{:else if social.username}
 							<span class="block truncate text-sm text-t-texto-sec">@{social.username}</span>
 						{/if}
 					</span>
