@@ -1,13 +1,14 @@
 <script lang="ts">
-	import { AlternativaWhatsapp, ReservaEnlace } from '../ui/index.ts';
+	import { AlternativaWhatsapp, FondoTarjetas, ReservaEnlace } from '../ui/index.ts';
 	import { CIERRE, LOGOS } from '../landing.content.ts';
 </script>
 
 <section
 	id="contacto"
 	aria-labelledby="cierre-titulo"
-	class="relative overflow-hidden bg-white py-24 text-ink sm:py-32 dark:bg-plum-900 dark:text-white"
+	class="relative isolate overflow-hidden bg-white py-24 text-ink sm:py-32 dark:bg-plum-900 dark:text-white"
 >
+	<FondoTarjetas semilla={1} />
 	<!-- Isotipo a gran escala: barras del color del fondo, casi invisibles, y cápsulas naranjas
 	     encendidas. En modo claro van las barras blancas; en oscuro, las ciruela. -->
 	<img

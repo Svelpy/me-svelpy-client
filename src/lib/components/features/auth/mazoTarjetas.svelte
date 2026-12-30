@@ -1,16 +1,16 @@
 <!--
 	El mazo de vCards: se reparte al entrar y cada pocos segundos pasa la siguiente al frente. Cada
 	carta es la tarjeta pública real (`CartaMazo` → `TarjetaVista`) con datos de ejemplo. Solo se ven
-	las tarjetas: se detiene con el puntero encima o fuera de la pantalla, y no rota si la persona pide
-	menos movimiento. Se pinta en el navegador, después de cargar la página, para no competir con lo
-	primero que se ve (el alto queda reservado, así nada salta).
+	las tarjetas. Se detiene fuera de la pantalla (y en el login, con el puntero encima); con menos
+	movimiento sigue intercalándose, pero sin desplazamiento. Se pinta en el navegador, después de
+	cargar la página, para no competir con lo primero que se ve (el alto queda reservado, así nada
+	salta).
 	- `lateral`: junto al formulario del login (escritorio); el fondo toma el color de la del frente.
 	- `movil`: sobre el formulario del login, a escala.
 	- `landing`: el visual del hero de la landing.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { MediaQuery } from 'svelte/reactivity';
 	import CartaAbanico from './cartaAbanico.svelte';
 	import CartaMazo from './cartaMazo.svelte';
 	import FondoMezclado from './fondoMezclado.svelte';
@@ -36,7 +36,6 @@
 	let enPantalla = $state(true);
 	let montado = $state(false);
 	let raiz = $state<HTMLElement>();
-	const menosMovimiento = new MediaQuery('prefers-reduced-motion: reduce');
 
 	onMount(() => {
 		// Las tarjetas son adorno: esperan a que el navegador quede libre
@@ -59,7 +58,8 @@
 	});
 
 	$effect(() => {
-		if (!montado || encima || !enPantalla || menosMovimiento.current) return;
+		// En la landing no hay pausa con el puntero: ahí se mira justamente para verla cambiar
+		if (!montado || encima || !enPantalla) return;
 		const siguiente = (activa + 1) % total;
 		const turno = setTimeout(() => (activa = siguiente), INTERVALO);
 		return () => clearTimeout(turno);
@@ -90,8 +90,6 @@
 		role="img"
 		aria-label="Tarjetas ME de ejemplo: una pediatra, un chef, una fotógrafa, un entrenador y una estilista, cada una con sus colores y su tipografía"
 		class="relative isolate h-[19rem] w-full sm:h-[27rem]"
-		onpointerenter={() => (encima = true)}
-		onpointerleave={() => (encima = false)}
 	>
 		<!-- Un halo del color de la tarjeta del frente, que cambia con ella -->
 		<div

@@ -131,7 +131,9 @@ test.describe('Registro en el celular', () => {
 		await page.goto('/auth/sign-up');
 		await expect(page.getByRole('heading', { level: 1, name: 'Elige tu enlace' })).toBeVisible();
 		await expect(page.getByText('después solo lo cambia soporte')).toBeVisible();
-		await expect(page.locator('[data-lugar="0"]').getByText('Guardar contacto')).toBeInViewport();
+		await expect(
+			page.locator('[data-lugar="0"]:visible').getByText('Guardar contacto')
+		).toBeInViewport();
 		await expect(page.getByRole('button', { name: 'Continuar' })).toBeInViewport();
 	});
 });
