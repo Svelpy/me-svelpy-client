@@ -9,9 +9,11 @@
 		id: string;
 		inicial: TarjetaFaq | null;
 		guardar: (datos: TarjetaFaqInput) => Promise<void>;
+		/** Ejemplo de pregunta según el rubro de la tarjeta */
+		ejemplo?: string;
 	}
 
-	let { id, inicial, guardar }: Props = $props();
+	let { id, inicial, guardar, ejemplo = '¿Cómo puedo contratar tus servicios?' }: Props = $props();
 
 	const base = untrack(() => inicial);
 	let pregunta = $state(base?.pregunta ?? '');
@@ -28,7 +30,7 @@
 	{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
 	<Input
 		label="Pregunta"
-		placeholder="¿Aceptan seguros médicos?"
+		placeholder={ejemplo}
 		required
 		maxlength={300}
 		bind:value={pregunta}

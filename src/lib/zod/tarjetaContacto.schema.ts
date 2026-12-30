@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { booleanoOpcional, esEmail, texto, textoOpcional } from './common';
 
 const TELEFONO = /^\+?[\d\s()-]{6,20}$/;
-const SITIO = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?$/i;
+const SITIO = /^(https:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?$/i;
+
+/** La API guarda el sitio web con https://: "www.misitio.com" se envía como https://www.misitio.com */
+export function normalizarSitio(valor: string): string {
+	const sitio = valor.trim();
+	return /^https:\/\//i.test(sitio) ? sitio : `https://${sitio}`;
+}
 
 export const CONTACTO_TIPOS = ['phone', 'email', 'website'] as const;
 
@@ -27,8 +33,12 @@ export const tarjetaContactoSchema = z
 		if (contacto.tipo === 'email' && !esEmail(contacto.valor)) {
 			invalido('Ingresa un correo válido, como nombre@dominio.com.');
 		}
-		if (contacto.tipo === 'website' && !SITIO.test(contacto.valor)) {
-			invalido('Ingresa una dirección web válida, como www.misitio.com.');
+		if (contacto.tipo === 'website') {
+			if (/^http:\/\//i.test(contacto.valor)) {
+				invalido('Usa una dirección segura, que empiece con https://');
+			} else if (!SITIO.test(contacto.valor)) {
+				invalido('Ingresa una dirección web válida, como www.misitio.com.');
+			}
 		}
 		if (contacto.tipo !== 'phone' && contacto.is_wpp) {
 			ctx.addIssue({
@@ -37,4 +47,8 @@ export const tarjetaContactoSchema = z
 				message: 'Solo un teléfono puede tener WhatsApp.'
 			});
 		}
-	});
+	})
+	.transform((contacto) => ({
+		...contacto,
+		valor: contacto.tipo === 'website' ? normalizarSitio(contacto.valor) : contacto.valor
+	}));
