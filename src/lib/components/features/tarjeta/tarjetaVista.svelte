@@ -35,10 +35,12 @@
 		tarjeta: TarjetaPublica;
 		/** vista-previa: inerte (no se navega desde el panel) y sin landmarks de página */
 		modo?: 'publica' | 'vista-previa';
+		/** false donde se ven varias a la vez como adorno (el mazo): sus fuentes no se precargan */
+		precargarFuentes?: boolean;
 		class?: string;
 	}
 
-	let { tarjeta, modo = 'publica', class: className }: Props = $props();
+	let { tarjeta, modo = 'publica', precargarFuentes = true, class: className }: Props = $props();
 
 	const tema = $derived(tarjeta.theme);
 	const tipografia = $derived(tipografiaPorId(tema.tipografia));
@@ -108,7 +110,7 @@
 	}
 </script>
 
-<TarjetaFuentes tipografias={[tipografia]} />
+<TarjetaFuentes tipografias={[tipografia]} precargar={precargarFuentes} />
 
 <div
 	data-area="tarjeta"

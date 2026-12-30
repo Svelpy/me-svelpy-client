@@ -54,6 +54,24 @@ test.describe('Inicio de sesión', () => {
 	});
 });
 
+test.describe('Mazo de tarjetas del login', () => {
+	test.use({ viewport: { width: 1440, height: 900 } });
+
+	test('junto al formulario muestra tarjetas públicas reales, como las de la landing', async ({
+		page
+	}) => {
+		await apiFalsa(page);
+		await page.goto('/auth/sign-in');
+		const mazo = page.getByRole('complementary', { name: 'Tarjetas de ejemplo' });
+		await expect(mazo.getByTestId('tarjeta-vista')).toHaveCount(5);
+		const frente = mazo.locator('[data-lugar="0"]');
+		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
+		await expect(frente.getByText('Guardar contacto')).toBeVisible();
+		// Decorativas: nada de la tarjeta se puede enfocar ni pulsar
+		await expect(mazo.getByRole('button')).toHaveCount(0);
+	});
+});
+
 test.describe('Acceso a las páginas del panel', () => {
 	test('una página protegida pide iniciar sesión y vuelve a ella después', async ({ page }) => {
 		await apiFalsa(page);

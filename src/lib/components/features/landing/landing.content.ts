@@ -4,13 +4,6 @@
  * Pocas palabras por bloque: un titular, una frase y una acción.
  */
 import { resolve } from '$app/paths';
-import valeriaRojas from '#lib/assets/landing/perfiles/valeria-rojas.png?enhanced';
-import camilaRivas from '#lib/assets/landing/perfiles/dra-camila-rivas.png?enhanced';
-import andresQuiroga from '#lib/assets/landing/perfiles/andres-quiroga.png?enhanced';
-import marianaOrtiz from '#lib/assets/landing/perfiles/mariana-ortiz.png?enhanced';
-
-/** Imagen procesada por @sveltejs/enhanced-img (AVIF/WebP + tamaños). */
-export type Picture = typeof valeriaRojas;
 
 // ── Marca y enlaces
 
@@ -67,52 +60,6 @@ export const NAV_LINKS: LandingNavLink[] = [
 	{ label: 'Preguntas', href: '#preguntas' }
 ];
 
-// ── Perfiles de ejemplo (simulados: reemplazar por capturas de clientes reales)
-
-export interface PerfilEjemplo {
-	slug: string;
-	nombre: string;
-	cargo: string;
-	empresa: string;
-	imagen: Picture;
-	alt: string;
-}
-
-export const PERFILES = {
-	valeria: {
-		slug: 'valeria-rojas',
-		nombre: 'Valeria Rojas',
-		cargo: 'Agente inmobiliaria',
-		empresa: 'Horizonte Propiedades',
-		imagen: valeriaRojas,
-		alt: 'Perfil ME de Valeria Rojas, agente inmobiliaria: botón Guardar contacto, accesos a llamada, WhatsApp, correo y ubicación, dos propiedades destacadas con precio y su oficina en el mapa.'
-	},
-	camila: {
-		slug: 'dra-camila-rivas',
-		nombre: 'Dra. Camila Rivas',
-		cargo: 'Odontóloga',
-		empresa: 'Clínica Sonríe',
-		imagen: camilaRivas,
-		alt: 'Perfil ME de la Dra. Camila Rivas, odontóloga: botón Guardar contacto, tratamientos con precio y consulta por WhatsApp, consultorio en el mapa y botón Agendar cita.'
-	},
-	andres: {
-		slug: 'andres-quiroga',
-		nombre: 'Andrés Quiroga',
-		cargo: 'Gerente comercial',
-		empresa: 'Andina Logística',
-		imagen: andresQuiroga,
-		alt: 'Perfil ME de Andrés Quiroga, gerente comercial de una empresa de logística: botón Guardar contacto, servicios para cotizar, centro logístico en el mapa y botón Solicitar cotización.'
-	},
-	mariana: {
-		slug: 'mariana-ortiz',
-		nombre: 'Mariana Ortiz',
-		cargo: 'Abogada corporativa',
-		empresa: 'Ortiz & Asociados',
-		imagen: marianaOrtiz,
-		alt: 'Perfil ME de Mariana Ortiz, abogada corporativa: diseño sobrio en verde, botón Guardar contacto, áreas de práctica, estudio jurídico en el mapa y botón Agendar reunión.'
-	}
-} satisfies Record<string, PerfilEjemplo>;
-
 // ── Hero
 
 export const HERO = {
@@ -120,8 +67,7 @@ export const HERO = {
 	subtitulo:
 		'Transforma tu tarjeta de presentación en una vitrina digital profesional. Comparte tus datos de contacto con un toque, exhibe tus servicios y catálogo, y fortalece tu presencia digital para que más personas puedan descubrirte en Google y otras plataformas.',
 	//notaGratis: 'Crearla y diseñarla es gratis.',
-	alternativa: '¿Prefieres que la armemos por ti?',
-	perfiles: [PERFILES.valeria, PERFILES.camila, PERFILES.andres, PERFILES.mariana]
+	alternativa: '¿Prefieres que la armemos por ti?'
 };
 
 // ── Funciones (se muestran como la pila de botones de un perfil)

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ProfileShowcase from '../demos/profileShowcase.svelte';
+	import MazoTarjetas from '../../auth/mazoTarjetas.svelte';
 	import { AlternativaWhatsapp, ReservaEnlace } from '../ui/index.ts';
 	import { HERO } from '../landing.content.ts';
 </script>
@@ -29,6 +29,7 @@
 			<AlternativaWhatsapp class="mt-10 border-t border-line pt-6 dark:border-plum-800" />
 		</div>
 
-		<ProfileShowcase perfiles={HERO.perfiles} />
+		<!-- El mismo mazo del login: tarjetas públicas reales con datos de ejemplo -->
+		<MazoTarjetas variante="landing" />
 	</div>
 </section>
