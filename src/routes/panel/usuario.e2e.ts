@@ -266,7 +266,7 @@ test.describe('Editor: llenar los datos sin cansarse', () => {
 	}) => {
 		const retrato = page
 			.locator('[data-espejo]')
-			.getByRole('img', { name: `Retrato de ${NOMBRE}` });
+			.getByRole('img', { name: `Imagen de la presentación de ${NOMBRE}` });
 		await page.goto('/panel/mi-tarjeta?seccion=acerca');
 		await expect(retrato).toHaveCount(1);
 
@@ -295,7 +295,7 @@ test.describe('Editor: llenar los datos sin cansarse', () => {
 
 		await campo.fill('tiktok.com/@ana.pediatra');
 		await agregar.click();
-		await expect(aviso(page, 'TikTok agregada')).toBeVisible();
+		await expect(aviso(page, 'Enlace de TikTok agregado')).toBeVisible();
 		await expect(campo).toHaveValue('');
 		const { redes } = cuerpoDeTarjeta() as { redes: Record<string, unknown>[] };
 		expect(redes).toHaveLength(4);

@@ -18,9 +18,11 @@
 		id: string;
 		inicial: TarjetaUbicacion | null;
 		guardar: (datos: TarjetaUbicacionInput) => Promise<void>;
+		/** Ejemplo del nombre, según el rubro: "Salón Norte" */
+		ejemploNombre?: string;
 	}
 
-	let { id, inicial, guardar }: Props = $props();
+	let { id, inicial, guardar, ejemploNombre = 'Oficina Norte' }: Props = $props();
 
 	const base = untrack(() => inicial);
 	let nombre = $state(base?.nombre ?? '');
@@ -76,7 +78,7 @@
 	{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
 	<Input
 		label="Nombre del lugar"
-		placeholder="Consultorio Norte"
+		placeholder={ejemploNombre}
 		maxlength={150}
 		bind:value={nombre}
 		error={estado.errores.nombre}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { TarjetaEducacionPublica } from '#lib/interfaces/index.ts';
-	import { anioDe } from '#lib/utils/tarjeta.ts';
+	import { periodoEstudio as periodo } from '#lib/utils/tarjeta.ts';
 	import TarjetaSeccion from '../ui/tarjetaSeccion.svelte';
 
 	interface Props {
@@ -9,13 +9,6 @@
 	}
 
 	let { titulo, educaciones }: Props = $props();
-
-	function periodo(estudio: TarjetaEducacionPublica): string | null {
-		const inicio = anioDe(estudio.fecha_inicio);
-		const fin = estudio.is_actual ? 'actualidad' : anioDe(estudio.fecha_fin);
-		if (inicio && fin) return inicio === fin ? inicio : `${inicio}–${fin}`;
-		return inicio ?? fin;
-	}
 </script>
 
 <TarjetaSeccion id="educacion" {titulo}>

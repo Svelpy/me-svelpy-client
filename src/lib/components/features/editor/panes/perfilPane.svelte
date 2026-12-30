@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { AlertBox, Input } from '#lib/components/ui/index.ts';
+	import { AlertBox, Button, Input } from '#lib/components/ui/index.ts';
 	import { valoresDeRubro } from '#lib/config/rubros.config.ts';
+	import { TEMAS_TARJETA } from '#lib/config/temasTarjeta.config.ts';
+	import { errorService } from '#lib/services/index.ts';
 	import { PREFIJOS_SUGERIDOS } from '#lib/constants/data.ts';
 	import { currentRole } from '#lib/stores/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { rebasar, soloCambios } from '#lib/utils/cambios.ts';
+	import { type SugerenciaTemaRubro, temaAlCambiarRubro } from '#lib/utils/temaTarjeta.ts';
 	import { canCambiarSlug } from '#lib/utils/rbac.utils.ts';
 	import { DOMINIO_PUBLICO } from '#lib/utils/urlPublica.ts';
 	import { tarjetaPerfilSchema } from '#lib/zod/tarjeta.schema.ts';
@@ -85,17 +88,57 @@
 		estado.limpiar();
 	}
 
+	/** El tema del nuevo rubro, ofrecido cuando la persona ya había elegido el suyo */
+	let temaOfrecido = $state<SugerenciaTemaRubro | null>(null);
+	let aplicandoTema = $state(false);
+
 	function enviar(event: SubmitEvent) {
 		event.preventDefault();
 		estado.enviar(tarjetaPerfilSchema, { ...datos, slug: campos.slug }, async (validos) => {
 			const { slug: nuevoSlug, ...resto } = validos;
+			const rubroAnterior = editor.tarjeta.rubro;
 			// Solo viaja lo que cambió: el enlace, además, solo lo cambian los admins
 			const cambios = soloCambios(resto, editor.tarjeta);
 			const cambiaSlug = puedeCambiarSlug && nuevoSlug !== editor.tarjeta.slug;
 			await editor.guardarDatos(cambiaSlug ? { ...cambios, slug: nuevoSlug } : cambios);
 			campos = desdeTarjeta();
-			alert('success', 'Cambios guardados');
+			const sugerencia =
+				'rubro' in cambios
+					? temaAlCambiarRubro(editor.tarjeta.theme, rubroAnterior, editor.tarjeta.rubro)
+					: null;
+			temaOfrecido = sugerencia?.modo === 'ofrecer' ? sugerencia : null;
+			if (sugerencia?.modo === 'aplicar') await seguirAlRubro(sugerencia);
+			else alert('success', 'Cambios guardados');
 		});
+	}
+
+	/** El tema todavía era el del rubro anterior: pasa al del nuevo */
+	async function seguirAlRubro(sugerencia: SugerenciaTemaRubro) {
+		try {
+			await editor.guardarTheme(sugerencia.cambios);
+			alert(
+				'success',
+				`Cambios guardados. Tu tarjeta pasó al tema ${TEMAS_TARJETA[sugerencia.preset].nombre}, el de tu rubro.`
+			);
+		} catch {
+			// El perfil sí se guardó; el tema queda como estaba y se ofrece de nuevo
+			alert('success', 'Cambios guardados');
+			temaOfrecido = sugerencia;
+		}
+	}
+
+	async function usarTemaOfrecido() {
+		if (!temaOfrecido) return;
+		aplicandoTema = true;
+		try {
+			await editor.guardarTheme(temaOfrecido.cambios);
+			alert('success', `Tema ${TEMAS_TARJETA[temaOfrecido.preset].nombre} aplicado`);
+			temaOfrecido = null;
+		} catch (causa) {
+			alert('error', errorService.getMessage(causa));
+		} finally {
+			aplicandoTema = false;
+		}
 	}
 
 	const bloque = 'space-y-4 border-t border-light-four/40 pt-7 dark:border-dark-one_d';
@@ -108,6 +151,21 @@
 >
 	<form id="form-perfil" onsubmit={enviar} novalidate class="space-y-7">
 		{#if estado.error}<AlertBox variant="error">{estado.error}</AlertBox>{/if}
+		{#if temaOfrecido}
+			{@const nombreTema = TEMAS_TARJETA[temaOfrecido.preset].nombre}
+			<AlertBox variant="info" title="¿Quieres el tema de tu nuevo rubro?">
+				Para {editor.tarjeta.rubro} sugerimos el tema {nombreTema}. No cambiamos el tuyo porque lo
+				elegiste tú.
+				<div class="mt-3 flex flex-wrap gap-2">
+					<Button size="sm" variant="secondary" loading={aplicandoTema} onclick={usarTemaOfrecido}>
+						Usar el tema {nombreTema}
+					</Button>
+					<Button size="sm" variant="ghost" onclick={() => (temaOfrecido = null)}>
+						Dejar el mío
+					</Button>
+				</div>
+			</AlertBox>
+		{/if}
 
 		<div class="@container">
 			<div class="grid grid-cols-2 gap-4 @lg:grid-cols-[minmax(0,1fr)_9rem]">
@@ -189,7 +247,7 @@
 				/>
 				<Input
 					label="Nombre de la empresa"
-					placeholder="Consultorio, estudio o marca"
+					placeholder="Tu negocio, estudio o marca"
 					maxlength={200}
 					bind:value={campos.empresa}
 					error={estado.errores.nombre_empresa}

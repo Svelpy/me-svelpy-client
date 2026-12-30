@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { AlertBox, TextArea } from '#lib/components/ui/index.ts';
+	import { lugarDeRubro } from '#lib/config/rubros.config.ts';
 	import { alert } from '#lib/utils/alert.ts';
 	import { rebasar, soloCambios } from '#lib/utils/cambios.ts';
 	import { tarjetaDatosSchema } from '#lib/zod/tarjeta.schema.ts';
@@ -79,7 +80,9 @@
 			id="foto-presentacion"
 			label="Foto de presentación"
 			tipo="agenda"
-			hint="Acompaña tu texto en la tarjeta. Puede ser tuya trabajando o en tu consultorio."
+			hint="Acompaña tu texto en la tarjeta. Puede ser una foto tuya trabajando o de tu {lugarDeRubro(
+				editor.tarjeta.rubro
+			)}."
 			bind:value={campos.foto}
 			error={estado.errores.photo_usuario_url}
 		/>

@@ -28,7 +28,7 @@ export interface UbicacionHorarioNestedItem extends UbicacionHorarioInput {
 /** `TarjetaUbicacionPublic` */
 export interface TarjetaUbicacionPublica {
 	id: string;
-	/** Consultorio Norte, Oficina central… */
+	/** Salón Norte, Oficina central… */
 	nombre: string | null;
 	direccion: string;
 	ciudad: string | null;

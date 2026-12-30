@@ -4,6 +4,7 @@
 	import EnlacePublico from '../../panel/enlacePublico.svelte';
 	import AvisoPublicacion from '../../planes/avisoPublicacion.svelte';
 	import { AlertBox, Button, QrCode } from '#lib/components/ui/index.ts';
+	import { lugarDeRubro } from '#lib/config/rubros.config.ts';
 	import {
 		AddressBookIcon,
 		DownloadIcon,
@@ -150,8 +151,8 @@
 			<div>
 				<h3 id="qr-titulo" class="font-display text-base font-semibold">Código QR</h3>
 				<p class="mt-1 max-w-[46ch] text-sm text-light-two_d dark:text-dark-two_d">
-					Para tu tarjeta impresa, tu consultorio o tu firma de correo. Siempre negro sobre blanco:
-					así lo lee cualquier celular.
+					Para tu tarjeta impresa, tu {lugarDeRubro(editor.tarjeta.rubro)} o tu firma de correo. Siempre
+					negro sobre blanco: así lo lee cualquier celular.
 				</p>
 				<div class="mt-4 flex flex-wrap gap-2">
 					<Button variant="secondary" size="sm" onclick={descargarPng}>

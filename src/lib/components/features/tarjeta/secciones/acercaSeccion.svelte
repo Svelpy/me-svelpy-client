@@ -4,7 +4,7 @@
 	interface Props {
 		titulo: string;
 		texto: string;
-		/** `photo_usuario_url`: la foto que acompaña la presentación */
+		/** `photo_usuario_url`: la foto que acompaña la presentación (puede ser la persona o su local) */
 		foto: string | null;
 		nombre: string;
 	}
@@ -24,7 +24,7 @@
 			<!-- Entera, sin recortar: puede ser vertical u horizontal. Centrada en el celular -->
 			<img
 				src={foto}
-				alt="Retrato de {nombre}"
+				alt="Imagen de la presentación de {nombre}"
 				loading="lazy"
 				decoding="async"
 				class="max-h-72 w-auto max-w-full rounded-2xl @4xl:max-h-80 @4xl:max-w-56 @4xl:shrink-0"

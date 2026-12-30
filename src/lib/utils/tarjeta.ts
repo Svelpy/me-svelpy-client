@@ -121,6 +121,21 @@ export function anioDe(fecha: string | null): string | null {
 	return fecha ? fecha.slice(0, 4) : null;
 }
 
+/**
+ * Años de un estudio: "2016–2020", "2018" si empieza y termina el mismo año, "2021–actualidad".
+ * null sin fechas.
+ */
+export function periodoEstudio(estudio: {
+	fecha_inicio: string | null;
+	fecha_fin: string | null;
+	is_actual: boolean;
+}): string | null {
+	const inicio = anioDe(estudio.fecha_inicio);
+	const fin = estudio.is_actual ? 'actualidad' : anioDe(estudio.fecha_fin);
+	if (inicio && fin) return inicio === fin ? inicio : `${inicio}–${fin}`;
+	return inicio ?? fin;
+}
+
 /** "mayo de 2016" (sin correr el día por la zona horaria) */
 export function mesYAnio(fecha: string): string {
 	const [anio, mes] = fecha.split('-').map(Number);
