@@ -29,7 +29,7 @@
 	};
 </script>
 
-<LandingSection id="funciones" labelledby="funciones-titulo" tone="mist" fondo={1}>
+<LandingSection id="funciones" labelledby="funciones-titulo" tone="mist">
 	<div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
 		<div class="lg:sticky lg:top-28 lg:self-start">
 			<SectionHeader

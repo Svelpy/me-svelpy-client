@@ -10,7 +10,7 @@
 	const titulo = 'font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em]';
 </script>
 
-<LandingSection id="empezar" labelledby="empezar-titulo" fondo={4}>
+<LandingSection id="empezar" labelledby="empezar-titulo">
 	<SectionHeader id="empezar-titulo" title={EMPEZAR.titulo} />
 
 	<div class="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-2">

@@ -5,7 +5,7 @@
 	import { DISENO } from '../landing.content.ts';
 </script>
 
-<LandingSection id="diseno" labelledby="diseno-titulo" fondo={2}>
+<LandingSection id="diseno" labelledby="diseno-titulo">
 	<div
 		class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16"
 	>
