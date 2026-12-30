@@ -82,7 +82,9 @@ test.describe('Login en el celular', () => {
 		await page.goto('/auth/sign-in');
 		await expect(page.getByRole('heading', { level: 1, name: 'Entra a tu panel' })).toBeVisible();
 		await expect(page.getByText('Edita tu tarjeta y mira cada cambio')).toBeHidden();
-		await expect(page.locator('[data-lugar="0"]').getByText('Guardar contacto')).toBeInViewport();
+		await expect(
+			page.locator('[data-lugar="0"]:visible').getByText('Guardar contacto')
+		).toBeInViewport();
 		await expect(page.getByRole('button', { name: 'Ingresar' })).toBeInViewport();
 	});
 });

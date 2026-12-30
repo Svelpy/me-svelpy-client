@@ -5,13 +5,15 @@
 	import AiAnswerMock from '../demos/aiAnswerMock.svelte';
 	import SearchResultMock from '../demos/searchResultMock.svelte';
 	import { SEO_GEO } from '../landing.content.ts';
+	import { FondoTarjetas } from '../ui/index.ts';
 </script>
 
 <section
 	id="seo-geo"
 	aria-labelledby="seo-geo-titulo"
-	class="relative bg-secondary py-20 text-plum-950 sm:py-28"
+	class="relative isolate bg-secondary py-20 text-plum-950 sm:py-28"
 >
+	<FondoTarjetas semilla={3} />
 	<div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
 		<header class="max-w-4xl">
 			<h2

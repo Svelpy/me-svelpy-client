@@ -179,13 +179,30 @@ test.describe('Landing ME by Svelpy', () => {
 		await expect(frente.getByText('Diego Salas')).toBeVisible({ timeout: 7000 });
 	});
 
-	test('el mazo se detiene mientras el puntero está encima', async ({ page }) => {
+	test('el mazo sigue intercalándose con el puntero encima', async ({ page }) => {
 		const mazo = page.getByRole('img', { name: /Tarjetas ME de ejemplo/ });
 		const frente = mazo.locator('[data-lugar="0"]');
 		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
 		await mazo.hover();
-		await page.waitForTimeout(5000);
-		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
+		await expect(frente.getByText('Diego Salas')).toBeVisible({ timeout: 7000 });
+	});
+
+	test('cada sección tiene de fondo tarjetas públicas que flotan, sin tapar el contenido', async ({
+		page
+	}) => {
+		const fondo = page.locator('#funciones [data-fondo-tarjetas]');
+		await expect(fondo).toHaveAttribute('aria-hidden', 'true');
+		// Se pintan recién al acercarse a la sección
+		await expect(fondo.getByTestId('tarjeta-vista')).toHaveCount(0);
+		await page.locator('#funciones').scrollIntoViewIfNeeded();
+		await expect(fondo.getByTestId('tarjeta-vista')).toHaveCount(4);
+		await expect(fondo.locator('.flotar').first()).toHaveCSS('animation-name', /flotar/);
+		await expect(fondo).toHaveCSS('pointer-events', 'none');
+		// El hero ya tiene el mazo: no lleva fondo
+		await expect(page.locator('#inicio [data-fondo-tarjetas]')).toHaveCount(0);
+		for (const id of ['diseno', 'seo-geo', 'empezar', 'preguntas', 'contacto']) {
+			await expect(page.locator(`#${id} [data-fondo-tarjetas]`)).toHaveCount(1);
+		}
 	});
 
 	test('los enlaces del menú llevan a su sección', async ({ page }) => {
@@ -280,15 +297,21 @@ test.describe('Landing en móvil', () => {
 test.describe('Movimiento reducido', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('el mazo no rota ni se anima', async ({ page }) => {
+	test('el mazo sigue intercalándose, sin desplazamiento, y el fondo queda quieto', async ({
+		page
+	}) => {
 		await page.goto('/');
 		const frente = page
 			.getByRole('img', { name: /Tarjetas ME de ejemplo/ })
 			.locator('[data-lugar="0"]');
 		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
 		await expect(frente).toHaveCSS('transition-property', 'none');
-		await page.waitForTimeout(5000);
-		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
+		await expect(frente.getByText('Diego Salas')).toBeVisible({ timeout: 7000 });
+
+		await page.locator('#funciones').scrollIntoViewIfNeeded();
+		const flotante = page.locator('#funciones .flotar').first();
+		await expect(flotante).toBeAttached();
+		await expect(flotante).toHaveCSS('animation-name', 'none');
 	});
 });
 
