@@ -4,7 +4,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { cn } from '#lib/utils/cn.ts';
-	import FondoTarjetas from './fondoTarjetas.svelte';
 
 	type Tone = 'white' | 'mist' | 'night';
 
@@ -15,8 +14,6 @@
 		tone?: Tone;
 		class?: string;
 		containerClass?: string;
-		/** Tarjetas flotando de fondo; el número cambia cuáles y por dónde (ver `FondoTarjetas`) */
-		fondo?: number;
 		children: Snippet;
 	}
 
@@ -26,7 +23,6 @@
 		tone = 'white',
 		class: className = '',
 		containerClass = '',
-		fondo,
 		children
 	}: Props = $props();
 
@@ -41,9 +37,8 @@
 <section
 	{id}
 	aria-labelledby={labelledby}
-	class={cn('relative isolate py-20 sm:py-28', tones[tone], className)}
+	class={cn('relative py-20 sm:py-28', tones[tone], className)}
 >
-	{#if fondo !== undefined}<FondoTarjetas semilla={fondo} />{/if}
 	<div class={cn('mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8', containerClass)}>
 		{@render children()}
 	</div>

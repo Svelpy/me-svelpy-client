@@ -6,7 +6,7 @@
 	const consultaExterno = LANDING_LINKS.consulta.startsWith('http');
 </script>
 
-<LandingSection id="preguntas" labelledby="preguntas-titulo" tone="mist" fondo={0}>
+<LandingSection id="preguntas" labelledby="preguntas-titulo" tone="mist">
 	<div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
 		<div>
 			<SectionHeader id="preguntas-titulo" title="Preguntas frecuentes" />
