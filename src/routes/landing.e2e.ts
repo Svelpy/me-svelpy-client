@@ -164,26 +164,28 @@ test.describe('Landing ME by Svelpy', () => {
 		await expect(page.getByText(/plan corporativo/i)).toHaveCount(0);
 	});
 
-	test('el carrusel del hero rota los perfiles solo, sin pestañas ni pausa', async ({ page }) => {
-		const hero = page.getByRole('group', { name: 'Perfiles de ejemplo' });
-		const url = hero.getByTestId('phone-url');
-		await expect(url).toHaveText('me.svelpy.com/valeria-rojas');
-		await expect(hero.getByRole('tab')).toHaveCount(0);
-		await expect(hero.getByRole('button')).toHaveCount(0);
+	test('el hero muestra el mazo del login con tarjetas públicas reales que rotan solas', async ({
+		page
+	}) => {
+		const mazo = page.getByRole('img', { name: /Tarjetas ME de ejemplo/ });
+		// Cada carta es la TarjetaVista de una tarjeta pública, no una maqueta
+		await expect(mazo.getByTestId('tarjeta-vista')).toHaveCount(5);
+		const frente = mazo.locator('[data-lugar="0"]');
+		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
+		await expect(frente.getByText('Guardar contacto')).toBeVisible();
+		await expect(frente.getByRole('link', { name: 'Escribir por WhatsApp' })).toHaveCount(0);
 
-		// Pasa al siguiente perfil por sí solo, con su tarjeta física.
-		await expect(url).toHaveText('me.svelpy.com/dra-camila-rivas', { timeout: 7000 });
-		await expect(
-			hero.getByRole('img', { name: /Tarjeta física ME de Dra\. Camila Rivas/ })
-		).toBeVisible();
+		// Pasa a la siguiente por sí solo
+		await expect(frente.getByText('Diego Salas')).toBeVisible({ timeout: 7000 });
 	});
 
-	test('el carrusel se detiene mientras el puntero está encima', async ({ page }) => {
-		const hero = page.getByRole('group', { name: 'Perfiles de ejemplo' });
-		const url = hero.getByTestId('phone-url');
-		await hero.hover();
-		await page.waitForTimeout(5500);
-		await expect(url).toHaveText('me.svelpy.com/valeria-rojas');
+	test('el mazo se detiene mientras el puntero está encima', async ({ page }) => {
+		const mazo = page.getByRole('img', { name: /Tarjetas ME de ejemplo/ });
+		const frente = mazo.locator('[data-lugar="0"]');
+		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
+		await mazo.hover();
+		await page.waitForTimeout(5000);
+		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
 	});
 
 	test('los enlaces del menú llevan a su sección', async ({ page }) => {
@@ -278,13 +280,15 @@ test.describe('Landing en móvil', () => {
 test.describe('Movimiento reducido', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('el carrusel sigue rotando, sin fundido', async ({ page }) => {
+	test('el mazo no rota ni se anima', async ({ page }) => {
 		await page.goto('/');
-		const hero = page.getByRole('group', { name: 'Perfiles de ejemplo' });
-		await expect(hero.getByTestId('phone-url')).toHaveText('me.svelpy.com/dra-camila-rivas', {
-			timeout: 7000
-		});
-		await expect(hero.locator('.duration-500').first()).toHaveCSS('transition-property', 'none');
+		const frente = page
+			.getByRole('img', { name: /Tarjetas ME de ejemplo/ })
+			.locator('[data-lugar="0"]');
+		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
+		await expect(frente).toHaveCSS('transition-property', 'none');
+		await page.waitForTimeout(5000);
+		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
 	});
 });
 

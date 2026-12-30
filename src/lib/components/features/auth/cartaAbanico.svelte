@@ -9,6 +9,7 @@
 
 <div
 	class="abrir absolute top-0 left-1/2 -ml-30 origin-bottom transition-transform duration-700 ease-[cubic-bezier(0.34,1.3,0.5,1)] motion-reduce:transition-none"
+	data-lugar={lugar}
 	style:z-index={10 - distancia}
 	style:transform="translate({lugar * 27}%, {distancia * 1.1}rem) rotate({lugar * 7}deg) scale({1 -
 		distancia * 0.09})"

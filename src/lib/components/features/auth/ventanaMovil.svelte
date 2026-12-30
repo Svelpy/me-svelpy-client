@@ -15,7 +15,7 @@
 	<div
 		class="h-60 overflow-hidden mask-[linear-gradient(to_bottom,black_68%,transparent)] pt-2 [@media(max-height:700px)]:h-40"
 	>
-		<div class="relative h-[25rem] origin-top scale-70 motion-safe:animate-aparecer">
+		<div class="relative h-[26rem] origin-top scale-70">
 			{@render children()}
 		</div>
 	</div>
