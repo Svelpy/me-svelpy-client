@@ -45,12 +45,12 @@ describe('TarjetaVista', () => {
 	it('«Descargar QR» entrega una imagen WebP, no un SVG', async () => {
 		let descarga: { nombre: string; tipo: string } | undefined;
 		const crear = vi.spyOn(URL, 'createObjectURL');
-		const click = vi
-			.spyOn(HTMLAnchorElement.prototype, 'click')
-			.mockImplementation(function (this: HTMLAnchorElement) {
-				const blob = crear.mock.calls.at(-1)?.[0] as Blob;
-				descarga = { nombre: this.download, tipo: blob.type };
-			});
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+			this: HTMLAnchorElement
+		) {
+			const blob = crear.mock.calls.at(-1)?.[0] as Blob;
+			descarga = { nombre: this.download, tipo: blob.type };
+		});
 		try {
 			const tarjeta = tarjetaDePrueba();
 			const screen = await render(TarjetaVista, { tarjeta });
