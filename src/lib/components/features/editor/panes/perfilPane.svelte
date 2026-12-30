@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { AlertBox, Input } from '#lib/components/ui/index.ts';
+	import { valoresDeRubro } from '#lib/config/rubros.config.ts';
 	import { PREFIJOS_SUGERIDOS } from '#lib/constants/data.ts';
 	import { currentRole } from '#lib/stores/index.ts';
 	import { alert } from '#lib/utils/alert.ts';
@@ -162,7 +163,7 @@
 			<div class="grid gap-4 sm:grid-cols-2">
 				<Input
 					label="Cargo"
-					placeholder="Pediatra y neonatóloga"
+					placeholder={valoresDeRubro(campos.rubro).ejemploCargo}
 					hint="Se ve bajo tu nombre."
 					maxlength={150}
 					bind:value={campos.cargo}

@@ -12,6 +12,7 @@
 		TarjetaFaq,
 		TarjetaFaqInput
 	} from '#lib/interfaces/index.ts';
+	import { valoresDeRubro } from '#lib/config/rubros.config.ts';
 	import { anioDe, ordenar } from '#lib/utils/tarjeta.ts';
 	import EditorPanel from '../editorPanel.svelte';
 	import { getEditor } from '../estadoEditor.svelte.ts';
@@ -152,7 +153,12 @@
 					id: string;
 					guardar: (datos: TarjetaFaqInput) => Promise<void>;
 				})}
-					<FaqForm {inicial} {id} {guardar} />
+					<FaqForm
+						{inicial}
+						{id}
+						{guardar}
+						ejemplo={valoresDeRubro(editor.tarjeta.rubro).ejemploPregunta}
+					/>
 				{/snippet}
 			</PanelLista>
 		</div>

@@ -75,7 +75,7 @@
 		<RubroCombobox bind:value={rubro} error={error('rubro')} hint={inicio ?? undefined} />
 		<Input
 			label="Cargo"
-			placeholder="Pediatra, Agente inmobiliaria…"
+			placeholder={valoresDeRubro(rubro).ejemploCargo}
 			maxlength={150}
 			bind:value={cargo}
 			error={error('cargo')}
