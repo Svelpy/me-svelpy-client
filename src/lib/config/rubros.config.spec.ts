@@ -7,6 +7,7 @@ import {
 	normalizarTexto,
 	RUBRO_GENERICO,
 	RUBROS,
+	RUBROS_DESTACADOS,
 	schemaDeRubro,
 	sugerenciasDeRubro,
 	valoresDeRubro
@@ -26,6 +27,27 @@ describe('lista de rubros', () => {
 			expect(rubro.schema, rubro.nombre).toMatch(/^[A-Z][A-Za-z]+$/);
 			expect(rubro.tituloVitrina.trim(), rubro.nombre).not.toBe('');
 		}
+	});
+
+	it('la lista sin escribir muestra rubros de todos los grupos, sin repetir', () => {
+		const grupos = new Set(RUBROS_DESTACADOS.map((rubro) => rubro.grupo));
+		expect([...grupos]).toEqual(GRUPOS_RUBRO.map((grupo) => grupo.nombre));
+		expect(new Set(RUBROS_DESTACADOS).size).toBe(RUBROS_DESTACADOS.length);
+		// Cabe en la lista sin que un grupo tape a los demás
+		expect(RUBROS_DESTACADOS.length).toBeLessThanOrEqual(80);
+		for (const grupo of grupos) {
+			expect(RUBROS_DESTACADOS.filter((r) => r.grupo === grupo).length, grupo).toBeLessThanOrEqual(
+				3
+			);
+		}
+	});
+
+	it('incluye rubros comunes como inmobiliaria, belleza y los genéricos', () => {
+		for (const nombre of ['Inmobiliaria', 'Salón de belleza', 'Profesional independiente']) {
+			expect(buscarRubro(nombre)?.nombre).toBe(nombre);
+		}
+		expect(schemaDeRubro('Salón de belleza')).toBe('BeautySalon');
+		expect(schemaDeRubro('Bienes raíces')).toBe('RealEstateAgent');
 	});
 });
 

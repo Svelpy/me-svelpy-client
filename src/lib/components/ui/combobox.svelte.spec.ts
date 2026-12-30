@@ -79,6 +79,30 @@ describe('Combobox', () => {
 		await expect.element(screen.getByRole('option', { name: /Usar «/ })).not.toBeInTheDocument();
 	});
 
+	it('con el campo vacío muestra las opciones iniciales y la nota al pie', async () => {
+		const screen = await render(Combobox, {
+			label: 'Rubro',
+			value: '',
+			opciones,
+			opcionesIniciales: [opciones[0], opciones[3]],
+			pieInicial: 'Escribe para ver más'
+		});
+		const campo = screen.getByRole('combobox', { name: 'Rubro' });
+		await campo.click();
+		const lista = screen.getByRole('listbox', { name: 'Rubro' });
+		await expect.element(lista.getByRole('option', { name: 'Pediatría' })).toBeVisible();
+		await expect.element(lista.getByRole('option', { name: 'Agente inmobiliario' })).toBeVisible();
+		await expect
+			.element(lista.getByRole('option', { name: 'Odontología' }))
+			.not.toBeInTheDocument();
+		await expect.element(lista.getByText('Escribe para ver más')).toBeVisible();
+
+		// Al escribir se busca en todas las opciones
+		await campo.fill('odonto');
+		await expect.element(lista.getByRole('option', { name: 'Odontología' })).toBeVisible();
+		await expect.element(lista.getByText('Escribe para ver más')).not.toBeInTheDocument();
+	});
+
 	it('Escape cierra la lista', async () => {
 		const screen = await render(Combobox, { label: 'Rubro', value: '', opciones });
 		const campo = screen.getByRole('combobox', { name: 'Rubro' });

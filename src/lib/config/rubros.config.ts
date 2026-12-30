@@ -24,6 +24,13 @@ export interface GrupoRubro {
 	schema: string;
 }
 
+/** Grupo del catálogo con sus rubros y los que muestra la lista antes de escribir */
+interface GrupoConRubros extends GrupoRubro {
+	rubros: Entrada[];
+	/** Los rubros más comunes del grupo, en orden: se ven al abrir la lista sin escribir */
+	destacados: string[];
+}
+
 /** Rubro con los valores de su grupo ya resueltos */
 export interface Rubro extends Omit<GrupoRubro, 'id' | 'nombre'> {
 	nombre: string;
@@ -33,7 +40,24 @@ export interface Rubro extends Omit<GrupoRubro, 'id' | 'nombre'> {
 type Ajustes = Partial<Omit<Rubro, 'nombre' | 'grupo'>>;
 type Entrada = string | [nombre: string, ajustes: Ajustes];
 
-const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
+const GRUPOS: GrupoConRubros[] = [
+	{
+		id: 'general',
+		nombre: 'General',
+		preset: TEMA_PRESET_POR_DEFECTO,
+		tipografia: TIPOGRAFIA_POR_DEFECTO,
+		tituloVitrina: 'Servicios',
+		schema: 'ProfessionalService',
+		destacados: ['Profesional independiente', 'Negocio local', 'Empresa'],
+		rubros: [
+			'Profesional independiente',
+			'Freelancer',
+			'Servicios profesionales',
+			['Negocio local', { schema: 'LocalBusiness', tituloVitrina: 'Productos' }],
+			['Microempresa', { schema: 'LocalBusiness' }],
+			['Empresa', { schema: 'Organization', preset: 'corporativo', tipografia: 5 }]
+		]
+	},
 	{
 		id: 'salud',
 		nombre: 'Salud',
@@ -41,6 +65,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 1,
 		tituloVitrina: 'Servicios',
 		schema: 'Physician',
+		destacados: ['Medicina general', 'Odontología', 'Pediatría'],
 		rubros: [
 			'Medicina general',
 			'Medicina familiar',
@@ -99,7 +124,9 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 2,
 		tituloVitrina: 'Sesiones',
 		schema: 'MedicalBusiness',
+		destacados: ['Psicología', 'Coaching de vida'],
 		rubros: [
+			'Psicología',
 			'Psicología clínica',
 			['Psicología infantil', { tipografia: 4 }],
 			['Psicología organizacional', { schema: 'ProfessionalService', tituloVitrina: 'Servicios' }],
@@ -119,6 +146,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 3,
 		tituloVitrina: 'Áreas de práctica',
 		schema: 'Attorney',
+		destacados: ['Abogacía', 'Notaría de fe pública'],
 		rubros: [
 			'Abogacía',
 			['Abogacía corporativa', { preset: 'corporativo' }],
@@ -143,6 +171,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 3,
 		tituloVitrina: 'Servicios',
 		schema: 'AccountingService',
+		destacados: ['Contaduría pública', 'Seguros'],
 		rubros: [
 			'Contaduría pública',
 			'Auditoría',
@@ -164,12 +193,15 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 3,
 		tituloVitrina: 'Propiedades',
 		schema: 'RealEstateAgent',
+		destacados: ['Inmobiliaria', 'Agente inmobiliario', 'Bienes raíces'],
 		rubros: [
 			'Agente inmobiliario',
+			'Bienes raíces',
 			'Corredor de bienes raíces',
 			'Inmobiliaria',
 			'Administración de propiedades',
 			'Alquileres temporarios',
+			'Alquiler y anticrético',
 			['Desarrollo inmobiliario', { tituloVitrina: 'Proyectos' }],
 			['Tasación de inmuebles', { schema: 'ProfessionalService', tituloVitrina: 'Servicios' }],
 			'Loteamientos y terrenos'
@@ -182,6 +214,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 6,
 		tituloVitrina: 'Proyectos',
 		schema: 'ProfessionalService',
+		destacados: ['Arquitectura', 'Diseño de interiores'],
 		rubros: [
 			'Arquitectura',
 			'Diseño de interiores',
@@ -199,6 +232,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'HomeAndConstructionBusiness',
+		destacados: ['Construcción', 'Electricidad', 'Plomería'],
 		rubros: [
 			['Construcción', { schema: 'GeneralContractor', tituloVitrina: 'Obras' }],
 			['Empresa constructora', { schema: 'GeneralContractor', tituloVitrina: 'Obras' }],
@@ -223,6 +257,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 6,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Ingeniería civil', 'Ingeniería industrial'],
 		rubros: [
 			'Ingeniería civil',
 			'Ingeniería industrial',
@@ -243,6 +278,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 5,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Desarrollo de software', 'Soporte técnico informático'],
 		rubros: [
 			'Desarrollo de software',
 			'Desarrollo web',
@@ -268,12 +304,14 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 8,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Marketing digital', 'Diseño gráfico'],
 		rubros: [
 			'Marketing digital',
 			'Agencia de publicidad',
 			'Diseño gráfico',
 			'Branding',
 			'Community manager',
+			'Creador de contenido e influencer',
 			'Producción de contenido',
 			'Relaciones públicas',
 			['Comunicación social', { tipografia: 2 }],
@@ -289,11 +327,14 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 4,
 		tituloVitrina: 'Cursos',
 		schema: 'EducationalOrganization',
+		destacados: ['Clases particulares', 'Idiomas'],
 		rubros: [
 			['Docencia', { schema: 'ProfessionalService' }],
 			['Clases particulares', { schema: 'ProfessionalService', tituloVitrina: 'Clases' }],
+			'Academia preuniversitaria',
 			'Idiomas',
 			['Educación inicial', { schema: 'Preschool', tituloVitrina: 'Niveles' }],
+			['Guardería', { schema: 'ChildCare', tituloVitrina: 'Servicios' }],
 			['Colegio', { schema: 'School', tituloVitrina: 'Niveles' }],
 			['Universidad', { schema: 'CollegeOrUniversity', tituloVitrina: 'Carreras' }],
 			['Instituto técnico', { tituloVitrina: 'Carreras' }],
@@ -313,7 +354,9 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 7,
 		tituloVitrina: 'Servicios',
 		schema: 'BeautySalon',
+		destacados: ['Salón de belleza', 'Peluquería', 'Barbería'],
 		rubros: [
+			'Salón de belleza',
 			['Peluquería', { schema: 'HairSalon' }],
 			['Peluquería y colorimetría', { schema: 'HairSalon' }],
 			['Barbería', { schema: 'HairSalon', preset: 'oscuro', tipografia: 9 }],
@@ -335,6 +378,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 9,
 		tituloVitrina: 'Planes',
 		schema: 'SportsActivityLocation',
+		destacados: ['Gimnasio', 'Entrenamiento personal'],
 		rubros: [
 			['Entrenamiento personal', { schema: 'ProfessionalService' }],
 			['Gimnasio', { schema: 'ExerciseGym' }],
@@ -343,6 +387,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 			['Artes marciales', { tituloVitrina: 'Clases' }],
 			['Natación', { tituloVitrina: 'Clases' }],
 			['Escuela de fútbol', { schema: 'SportsClub', tituloVitrina: 'Categorías' }],
+			['Alquiler de canchas', { tituloVitrina: 'Canchas' }],
 			'Ciclismo',
 			'Running y atletismo',
 			['Nutrición deportiva', { schema: 'ProfessionalService' }],
@@ -356,6 +401,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 8,
 		tituloVitrina: 'Menú',
 		schema: 'Restaurant',
+		destacados: ['Restaurante', 'Cafetería', 'Panadería y pastelería'],
 		rubros: [
 			'Restaurante',
 			['Cafetería', { schema: 'CafeOrCoffeeShop' }],
@@ -368,6 +414,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 			['Chef a domicilio', { schema: 'FoodEstablishment', tituloVitrina: 'Experiencias' }],
 			['Comida saludable', { preset: 'natural' }],
 			'Pizzería',
+			'Pollería',
 			'Parrillada y churrasquería',
 			'Salteñería',
 			'Food truck',
@@ -386,6 +433,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 8,
 		tituloVitrina: 'Paquetes',
 		schema: 'TravelAgency',
+		destacados: ['Agencia de viajes', 'Hotel'],
 		rubros: [
 			'Agencia de viajes',
 			'Guía de turismo',
@@ -407,6 +455,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 8,
 		tituloVitrina: 'Paquetes',
 		schema: 'ProfessionalService',
+		destacados: ['Organización de eventos', 'Salón de eventos'],
 		rubros: [
 			'Organización de eventos',
 			['Wedding planner', { preset: 'belleza', tipografia: 7 }],
@@ -426,6 +475,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 2,
 		tituloVitrina: 'Paquetes',
 		schema: 'ProfessionalService',
+		destacados: ['Fotografía de eventos', 'Video y producción audiovisual'],
 		rubros: [
 			'Fotografía de bodas',
 			'Fotografía de retrato',
@@ -444,6 +494,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 2,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Músico', 'Clases de música'],
 		rubros: [
 			'Músico',
 			'Banda y agrupación musical',
@@ -466,6 +517,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 7,
 		tituloVitrina: 'Colección',
 		schema: 'ClothingStore',
+		destacados: ['Boutique', 'Diseño de modas'],
 		rubros: [
 			['Diseño de modas', { schema: 'ProfessionalService' }],
 			'Boutique',
@@ -484,12 +536,18 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 1,
 		tituloVitrina: 'Productos',
 		schema: 'Store',
+		destacados: ['Tienda en línea', 'Tienda de abarrotes', 'Distribuidora'],
 		rubros: [
 			'Tienda en línea',
 			['Distribuidora', { schema: 'WholesaleStore' }],
 			['Importadora', { schema: 'WholesaleStore' }],
 			'Ventas por catálogo',
 			['Minimarket', { schema: 'GroceryStore' }],
+			['Tienda de abarrotes', { schema: 'GroceryStore' }],
+			['Carnicería', { schema: 'ButcherShop' }],
+			['Celulares y accesorios', { schema: 'MobilePhoneStore' }],
+			'Regalos y detalles',
+			'Bazar',
 			['Ferretería', { schema: 'HardwareStore' }],
 			['Librería y papelería', { schema: 'BookStore' }],
 			['Mueblería', { schema: 'FurnitureStore' }],
@@ -505,6 +563,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'AutoRepair',
+		destacados: ['Taller mecánico', 'Venta de vehículos'],
 		rubros: [
 			'Taller mecánico',
 			['Chapería y pintura', { schema: 'AutoBodyShop' }],
@@ -516,6 +575,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 			['Escuela de conducción', { schema: 'DrivingSchool', tituloVitrina: 'Cursos' }],
 			['Taller de motos', { schema: 'MotorcycleRepair' }],
 			['Venta de motos', { schema: 'MotorcycleDealer', tituloVitrina: 'Motos' }],
+			['Alquiler de vehículos', { schema: 'AutoRental', tituloVitrina: 'Vehículos' }],
 			['Gestoría vehicular', { schema: 'ProfessionalService' }]
 		]
 	},
@@ -526,6 +586,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 5,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Transporte de carga', 'Delivery'],
 		rubros: [
 			'Logística',
 			'Transporte de carga',
@@ -534,6 +595,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 			'Despachante de aduana',
 			'Almacenes y depósitos',
 			'Transporte de personas',
+			['Taxi y radiotaxi', { schema: 'TaxiService' }],
 			'Delivery'
 		]
 	},
@@ -544,6 +606,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 1,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Veterinaria', 'Agronomía'],
 		rubros: [
 			['Veterinaria', { schema: 'VeterinaryCare', tipografia: 4 }],
 			['Peluquería canina', { schema: 'LocalBusiness', tipografia: 4 }],
@@ -565,6 +628,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'LocalBusiness',
+		destacados: ['Limpieza', 'Mantenimiento'],
 		rubros: [
 			'Limpieza',
 			'Jardinería',
@@ -576,7 +640,8 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 			['Decoración del hogar', { preset: 'calido', tipografia: 8 }],
 			['Cuidado de niños', { schema: 'ChildCare', tipografia: 4 }],
 			['Cuidado de adultos mayores', { tipografia: 4 }],
-			['Reciclaje', { schema: 'RecyclingCenter', preset: 'natural' }]
+			['Reciclaje', { schema: 'RecyclingCenter', preset: 'natural' }],
+			['Funeraria', { preset: 'elegante', tipografia: 3 }]
 		]
 	},
 	{
@@ -586,9 +651,12 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 5,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Consultoría empresarial', 'Recursos humanos'],
 		rubros: [
 			'Consultoría empresarial',
 			['Recursos humanos', { schema: 'EmploymentAgency' }],
+			['Agencia de empleos', { schema: 'EmploymentAgency' }],
+			'Call center',
 			'Gestión de proyectos',
 			'Administración de empresas',
 			'Comercio exterior',
@@ -607,6 +675,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 9,
 		tituloVitrina: 'Servicios',
 		schema: 'ProfessionalService',
+		destacados: ['Seguridad privada', 'Cámaras y alarmas'],
 		rubros: [
 			'Seguridad privada',
 			'Cámaras y alarmas',
@@ -622,6 +691,7 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 		tipografia: 1,
 		tituloVitrina: 'Programas',
 		schema: 'NGO',
+		destacados: ['Fundación', 'Organización sin fines de lucro'],
 		rubros: [
 			'Organización sin fines de lucro',
 			'Fundación',
@@ -635,12 +705,27 @@ const GRUPOS: (GrupoRubro & { rubros: Entrada[] })[] = [
 	}
 ];
 
-export const GRUPOS_RUBRO: GrupoRubro[] = GRUPOS.map(({ rubros: _rubros, ...grupo }) => grupo);
+export const GRUPOS_RUBRO: GrupoRubro[] = GRUPOS.map(
+	({ rubros: _rubros, destacados: _destacados, ...grupo }) => grupo
+);
 
-export const RUBROS: Rubro[] = GRUPOS.flatMap(({ rubros, id: _id, nombre: grupo, ...valores }) =>
-	rubros.map((entrada) => {
-		const [nombre, ajustes] = typeof entrada === 'string' ? [entrada, {}] : entrada;
-		return { ...valores, ...ajustes, nombre, grupo };
+export const RUBROS: Rubro[] = GRUPOS.flatMap(
+	({ rubros, destacados: _destacados, id: _id, nombre: grupo, ...valores }) =>
+		rubros.map((entrada) => {
+			const [nombre, ajustes] = typeof entrada === 'string' ? [entrada, {}] : entrada;
+			return { ...valores, ...ajustes, nombre, grupo };
+		})
+);
+
+/**
+ * Lo que muestra la lista de rubros antes de escribir: unos pocos de cada grupo, para que se vean
+ * todos los grupos (los primeros 60 del catálogo eran casi solo de salud).
+ */
+export const RUBROS_DESTACADOS: Rubro[] = GRUPOS.flatMap(({ nombre: grupo, destacados }) =>
+	destacados.map((nombre) => {
+		const rubro = RUBROS.find((r) => r.grupo === grupo && r.nombre === nombre);
+		if (!rubro) throw new Error(`Rubro destacado fuera de su grupo: ${nombre}`);
+		return rubro;
 	})
 );
 

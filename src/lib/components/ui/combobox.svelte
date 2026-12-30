@@ -28,6 +28,10 @@
 		etiquetaLibre?: string;
 		/** Máximo de opciones visibles */
 		limite?: number;
+		/** Lo que se muestra con el campo vacío, en lugar de las primeras `limite` opciones */
+		opcionesIniciales?: OpcionCombobox[];
+		/** Nota al pie de la lista con el campo vacío (p. ej. "Escribe para ver más") */
+		pieInicial?: string;
 		onseleccionar?: (valor: string, opcion: OpcionCombobox | null) => void;
 		id?: string;
 		class?: string;
@@ -44,6 +48,8 @@
 		permitirLibre = true,
 		etiquetaLibre,
 		limite = 60,
+		opcionesIniciales,
+		pieInicial,
 		onseleccionar,
 		id: idPropio,
 		class: className
@@ -68,6 +74,7 @@
 
 	const filtradas = $derived.by(() => {
 		const buscado = normalizarTexto(texto);
+		if (!buscado && opcionesIniciales) return opcionesIniciales;
 		const coinciden = buscado
 			? opciones.filter((opcion) => normalizarTexto(opcion.etiqueta).includes(buscado))
 			: opciones;
@@ -245,6 +252,14 @@
 		{/each}
 		{#if opcionLibre}
 			{@render opcionLi(opcionLibre, filtradas.length)}
+		{/if}
+		{#if pieInicial && !normalizarTexto(texto)}
+			<li
+				role="presentation"
+				class="px-2.5 pt-2 pb-1.5 text-xs text-light-two_d dark:text-dark-two_d"
+			>
+				{pieInicial}
+			</li>
 		{/if}
 	</ul>
 	{#if hint && !error}
