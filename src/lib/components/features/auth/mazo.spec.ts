@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TEMAS_TARJETA } from '#lib/config/temasTarjeta.config.ts';
 import { tipografiaPorId } from '#lib/config/tipografiasTarjeta.config.ts';
-import { MAZO, tarjetaDeMuestra } from './mazo.ts';
+import { valoresDeRubro } from '#lib/config/rubros.config.ts';
+import { GIRO, MAZO, tarjetaDeMuestra } from './mazo.ts';
 
 describe('MAZO', () => {
 	it('son cinco tarjetas públicas, cada una con un tema y una tipografía reales', () => {
@@ -58,5 +59,22 @@ describe('tarjetaDeMuestra', () => {
 			theme: { ...TEMAS_TARJETA.claro.colores, tipografia: 1 }
 		});
 		expect(tarjeta.vitrina.items).toEqual([]);
+	});
+});
+
+describe('GIRO', () => {
+	it('cada tarjeta lleva el tema y la tipografía con que nace en su rubro', () => {
+		expect(GIRO).toHaveLength(5);
+		for (const tarjeta of GIRO) {
+			const { preset, tipografia } = valoresDeRubro(tarjeta.rubro);
+			expect(tarjeta.theme, tarjeta.rubro).toMatchObject(TEMAS_TARJETA[preset].colores);
+			expect(tarjeta.theme.tipografia, tarjeta.rubro).toBe(tipografia);
+		}
+	});
+
+	it('entre el mazo y el giro se ven los diez temas', () => {
+		const primarios = new Set([...MAZO, ...GIRO].map((t) => t.theme.color_primario));
+		const todos = new Set(Object.values(TEMAS_TARJETA).map((t) => t.colores.color_primario));
+		expect(primarios).toEqual(todos);
 	});
 });

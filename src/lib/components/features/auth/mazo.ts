@@ -3,6 +3,7 @@
  * la forma pública de la API (`TarjetaPublic`), para que se pinten con la misma `TarjetaVista` que
  * abre un visitante. Los datos son inventados y no salen de la API.
  */
+import { valoresDeRubro } from '#lib/config/rubros.config.ts';
 import { SECCIONES_ORDEN_POR_DEFECTO } from '#lib/config/seccionesTarjeta.config.ts';
 import { TEMAS_TARJETA } from '#lib/config/temasTarjeta.config.ts';
 import type {
@@ -168,5 +169,80 @@ export const MAZO: TarjetaPublica[] = [
 		},
 		contactos: [celular('+591 70000005'), correo('sofia@ejemplo.com')],
 		ubicaciones: [sede('Calle Ejemplo 12, local 3')]
+	})
+];
+
+/** Una tarjeta con el tema y la tipografía con que nace en su rubro (`rubros.config.ts`) */
+function tarjetaDeRubro(muestra: Omit<Muestra, 'preset' | 'tipografia'>): TarjetaPublica {
+	const { preset, tipografia } = valoresDeRubro(muestra.datos.rubro);
+	return tarjetaDeMuestra({ ...muestra, preset, tipografia });
+}
+
+/**
+ * Las de la tarjeta que gira en la landing: otros rubros y los otros cinco temas, para que entre el
+ * mazo del hero y esta se vean los diez.
+ */
+export const GIRO: TarjetaPublica[] = [
+	tarjetaDeRubro({
+		datos: {
+			slug: 'abog-valeria-rojas',
+			rubro: 'Abogacía',
+			prefijo: 'Abog.',
+			nombres: 'Valeria',
+			apellidos: 'Rojas',
+			cargo: 'Abogada de familia',
+			acerca_de_mi: 'Divorcios, pensiones y herencias, con la primera consulta por videollamada.'
+		},
+		contactos: [celular('+591 70000006'), correo('valeria@ejemplo.com')],
+		ubicaciones: [sede('Calle Ejemplo 230, oficina 5')],
+		redes: [{ red: 'calendly', url: 'https://calendly.com/ejemplo', username: null }]
+	}),
+	tarjetaDeRubro({
+		datos: {
+			slug: 'andres-quiroga',
+			rubro: 'Desarrollo de software',
+			nombres: 'Andrés',
+			apellidos: 'Quiroga',
+			cargo: 'Desarrollador web',
+			acerca_de_mi: 'Sitios y sistemas a medida para negocios que quieren vender en línea.'
+		},
+		contactos: [celular('+591 70000007'), correo('andres@ejemplo.com')]
+	}),
+	tarjetaDeRubro({
+		datos: {
+			slug: 'lic-paula-vargas',
+			rubro: 'Psicología',
+			prefijo: 'Lic.',
+			nombres: 'Paula',
+			apellidos: 'Vargas',
+			cargo: 'Psicóloga clínica',
+			acerca_de_mi: 'Terapia para adultos y parejas, presencial o en línea.'
+		},
+		contactos: [celular('+591 70000008'), correo('paula@ejemplo.com')],
+		ubicaciones: [sede('Av. Ejemplo 55, consultorio 2')]
+	}),
+	tarjetaDeRubro({
+		datos: {
+			slug: 'jorge-arce',
+			rubro: 'Contaduría pública',
+			prefijo: 'Lic.',
+			nombres: 'Jorge',
+			apellidos: 'Arce',
+			cargo: 'Contador público',
+			acerca_de_mi: 'Impuestos, planillas y balances para pequeñas empresas.'
+		},
+		contactos: [celular('+591 70000009'), correo('jorge@ejemplo.com')],
+		ubicaciones: [sede('Calle Ejemplo 78, piso 3')]
+	}),
+	tarjetaDeRubro({
+		datos: {
+			slug: 'clara-medina',
+			rubro: 'Clases particulares',
+			nombres: 'Clara',
+			apellidos: 'Medina',
+			cargo: 'Profesora de matemáticas',
+			acerca_de_mi: 'Clases para colegio y preuniversitario, en grupo o una a una.'
+		},
+		contactos: [celular('+591 70000010'), correo('clara@ejemplo.com')]
 	})
 ];
