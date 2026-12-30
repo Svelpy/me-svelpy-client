@@ -231,7 +231,8 @@ test.describe('Mazo de tarjetas', () => {
 		await apiFalsa(page);
 		await page.goto(RUTA);
 		// Decorativo y sin rol: se busca por el atributo que lo saca del árbol accesible
-		const ventana = page.locator('main [inert]');
+		// (la primera: dentro también son inertes las tarjetas públicas de cada carta)
+		const ventana = page.locator('main [inert]').first();
 		await expect(ventana).toBeVisible();
 		const caja = await ventana.boundingBox();
 		expect(caja!.x).toBeLessThanOrEqual(0);

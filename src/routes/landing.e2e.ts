@@ -198,13 +198,27 @@ test.describe('Landing ME by Svelpy', () => {
 		).toBeInViewport();
 	});
 
-	test('la demo de temas muestra los 10 presets y aplica el elegido', async ({ page }) => {
-		const temas = page.getByRole('group', { name: /^Tema seleccionado:/ });
-		await expect(temas.getByRole('radio')).toHaveCount(10);
-		const oscuro = page.getByRole('radio', { name: 'Oscuro' });
-		await page.locator('label').filter({ has: oscuro }).click();
-		await expect(oscuro).toBeChecked();
-		await expect(page.getByTestId('palette-preview')).toHaveAttribute('data-preset', 'oscuro');
+	test('la sección de diseño gira una tarjeta pública real por distintos rubros', async ({
+		page
+	}) => {
+		const seccion = page.locator('#diseno');
+		await expect(
+			seccion.getByRole('heading', {
+				level: 2,
+				name: 'Tu tarjeta lista en minutos, con el estilo de tu oficio.'
+			})
+		).toBeVisible();
+		await seccion.scrollIntoViewIfNeeded();
+		const giro = seccion.getByTestId('tarjeta-giratoria');
+		await expect(giro.getByTestId('tarjeta-vista')).toHaveCount(2);
+		await expect(seccion.locator('figcaption').getByText('Abogacía')).toBeVisible();
+		const visible = giro.locator('[data-cara="visible"]');
+		await expect(visible.getByText('Abog. Valeria Rojas')).toBeVisible();
+		await expect(visible.getByText('Guardar contacto')).toBeVisible();
+		// Da la vuelta y muestra otro rubro
+		await expect(visible.getByText('Andrés Quiroga')).toBeVisible({ timeout: 7000 });
+		await expect(seccion.locator('figcaption').getByText('Desarrollo de software')).toBeVisible();
+		await expect(giro).toHaveCSS('transform', /matrix3d/);
 	});
 
 	test('SEO + GEO muestra los dos ejemplos y aclara que son ilustrativos', async ({ page }) => {
@@ -287,6 +301,15 @@ test.describe('Movimiento reducido', () => {
 		await expect(frente.getByText('Dra. Camila Rivas')).toBeVisible();
 		await expect(frente).toHaveCSS('transition-property', 'none');
 		await expect(frente.getByText('Diego Salas')).toBeVisible({ timeout: 7000 });
+	});
+
+	test('la tarjeta de diseño cambia de rubro con un fundido, sin girar', async ({ page }) => {
+		await page.goto('/');
+		const seccion = page.locator('#diseno');
+		await seccion.scrollIntoViewIfNeeded();
+		await expect(seccion.getByText('Abog. Valeria Rojas')).toBeVisible();
+		await expect(seccion.getByTestId('tarjeta-giratoria')).toHaveCount(0);
+		await expect(seccion.getByText('Andrés Quiroga')).toBeVisible({ timeout: 7000 });
 	});
 });
 

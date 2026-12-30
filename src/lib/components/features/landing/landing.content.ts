@@ -132,10 +132,12 @@ export const FUNCIONES = {
 // ── Diseño
 
 export const DISENO = {
-	titulo: 'Un diseño que refleja tu identidad, no una plantilla genérica.',
+	titulo: 'Tu tarjeta lista en minutos, con el estilo de tu oficio.',
 	subtitulo:
-		'Elige entre 10 estilos visuales y personaliza los colores y la tipografía para adaptar tu perfil a tu marca personal o empresarial. Tú decides cómo quieres presentarte.',
-	nota: 'Cada tema es un punto de partida. Personaliza individualmente los colores para conseguir el estilo que representa tu marca.'
+		'Elige tu rubro y ME te propone colores y tipografía pensados para él. Suma tus contactos, tu vitrina, tu ubicación y tu QR de pago, y compártelo todo desde un solo enlace: me.svelpy.com/tu-nombre.',
+	nota: 'Hay 10 estilos para empezar. Después cambias cada color y la tipografía a tu gusto.',
+	etiqueta:
+		'Una tarjeta ME que gira y muestra, una por una, la de una abogada, un desarrollador web, una psicóloga, un contador y una profesora, cada una con el estilo de su rubro'
 };
 
 // ── SEO + GEO
