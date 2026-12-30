@@ -5,8 +5,9 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script>
-			// Modo de color del panel (claro, oscuro o sistema) aplicado antes del primer pintado, sin
-			// destello. Misma clave y regla que stores/temaUi.ts. La landing no usa `dark:`, no le afecta.
+			// Modo de color (claro, oscuro o sistema) del panel y de la landing, aplicado antes del primer
+			// pintado, sin destello. Misma clave y regla que stores/temaUi.ts. La tarjeta pública no usa
+			// `dark:`, así que conserva su paleta.
 			(function () {
 				try {
 					var tema = localStorage.getItem('me::ui::tema');

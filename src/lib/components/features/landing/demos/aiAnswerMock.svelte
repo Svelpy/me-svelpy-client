@@ -12,7 +12,7 @@
 
 <figure
 	class={cn(
-		'flex flex-col gap-4 rounded-[1.75rem] bg-primary-800 p-5 text-white ring-1 ring-primary-700 sm:p-6',
+		'flex flex-col gap-4 rounded-[1.75rem] bg-plum-800 p-5 text-white ring-1 ring-plum-700 sm:p-6',
 		className
 	)}
 >
@@ -27,21 +27,19 @@
 		¿Qué odontóloga me recomiendas para un diseño de sonrisa?
 	</p>
 	<div class="flex gap-3" aria-hidden="true">
-		<span
-			class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-primary-950"
-		>
+		<span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-ink">
 			<SparklesIcon class="size-4" />
 		</span>
-		<div class="min-w-0 flex-1 text-sm leading-relaxed text-primary-300">
+		<div class="min-w-0 flex-1 text-sm leading-relaxed text-plum-300">
 			<p>Según la información de su perfil, una opción es:</p>
-			<div class="mt-3 rounded-2xl bg-primary-950 p-4">
+			<div class="mt-3 rounded-2xl bg-plum-950 p-4">
 				<p class="font-display text-base font-bold text-white">Dra. Camila Rivas</p>
 				<p>Odontóloga estética, especialista en diseño de sonrisa</p>
 				<p class="mt-1.5 flex items-start gap-1.5">
-					<MapPinIcon class="mt-1 size-4 shrink-0 text-secondary" />
+					<MapPinIcon class="mt-1 size-4 shrink-0 text-secondary-400" />
 					Clínica Sonríe, zona Centro y zona Norte
 				</p>
-				<p class="mt-3 truncate text-xs font-semibold text-secondary">
+				<p class="mt-3 truncate text-xs font-semibold text-secondary-400">
 					{ME_DOMINIO}/dra-camila-rivas
 				</p>
 			</div>

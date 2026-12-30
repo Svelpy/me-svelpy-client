@@ -3,7 +3,8 @@ import { writable } from 'svelte/store';
 import { TEMA_UI_KEY } from '#lib/constants/keys.ts';
 
 /**
- * Modo de color del panel, el login y las páginas de error: claro, oscuro o el del sistema.
+ * Modo de color de la landing, el panel, el login y las páginas de error: claro, oscuro o el del
+ * sistema.
  * Se guarda por navegador (`me::ui::tema`) y se aplica como clase `.dark` en <html>; el script de
  * app.html aplica lo mismo antes del primer pintado para que no haya destello.
  */

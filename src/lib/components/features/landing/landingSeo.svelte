@@ -65,7 +65,16 @@
 	<meta name="description" content={LANDING_SEO.descripcion} />
 	<meta name="keywords" content={LANDING_SEO.keywords.join(', ')} />
 	<meta name="robots" content="index, follow, max-image-preview:large" />
-	<meta name="theme-color" content={LANDING_SEO.themeColor} />
+	<meta
+		name="theme-color"
+		content={LANDING_SEO.themeColor.claro}
+		media="(prefers-color-scheme: light)"
+	/>
+	<meta
+		name="theme-color"
+		content={LANDING_SEO.themeColor.oscuro}
+		media="(prefers-color-scheme: dark)"
+	/>
 	<link rel="canonical" href={url} />
 
 	<!-- Open Graph -->

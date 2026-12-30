@@ -1,5 +1,5 @@
 <!--
-	El único bloque naranja de la página: texto ciruela sobre #FF4724 (5,3:1, AA).
+	El único bloque naranja de la página, igual en ambos modos: texto ciruela sobre #FF4724 (5,1:1, AA).
 -->
 <script lang="ts">
 	import AiAnswerMock from '../demos/aiAnswerMock.svelte';
@@ -10,7 +10,7 @@
 <section
 	id="seo-geo"
 	aria-labelledby="seo-geo-titulo"
-	class="relative bg-secondary py-20 text-primary-950 sm:py-28"
+	class="relative bg-secondary py-20 text-plum-950 sm:py-28"
 >
 	<div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
 		<header class="max-w-4xl">

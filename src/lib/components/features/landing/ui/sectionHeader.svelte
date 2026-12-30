@@ -20,7 +20,7 @@
 		{id}
 		class={cn(
 			'font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.03em] text-balance sm:text-[2.75rem]',
-			tone === 'dark' ? 'text-white' : 'text-primary-900'
+			tone === 'dark' ? 'text-white' : 'text-ink dark:text-white'
 		)}
 	>
 		{title}
@@ -29,7 +29,7 @@
 		<p
 			class={cn(
 				'mt-5 max-w-[60ch] text-lg leading-relaxed text-pretty',
-				tone === 'dark' ? 'text-primary-300' : 'text-primary-600'
+				tone === 'dark' ? 'text-plum-300' : 'text-body dark:text-plum-300'
 			)}
 		>
 			{subtitle}

@@ -287,3 +287,51 @@ test.describe('Movimiento reducido', () => {
 		await expect(hero.locator('.duration-500').first()).toHaveCSS('transition-property', 'none');
 	});
 });
+
+test.describe('Landing en modo claro y oscuro', () => {
+	const fondoDelHero = (page: import('@playwright/test').Page) =>
+		page.locator('#inicio').evaluate((el) => getComputedStyle(el).backgroundColor);
+
+	test('sigue al sistema: blanco en claro y ciruela en oscuro, como svelpy.com', async ({
+		page
+	}) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.goto('/');
+		await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+		expect(await fondoDelHero(page)).toBe('rgb(255, 255, 255)');
+
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.reload();
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+		expect(await fondoDelHero(page)).toBe('rgb(42, 24, 45)');
+	});
+
+	test('el tema se elige en la barra, se guarda y sigue en el login', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.goto('/');
+		const barra = page.getByRole('navigation', { name: 'Principal' });
+		await barra.getByRole('button', { name: /^Tema:/ }).click();
+		await page
+			.getByRole('menu', { name: 'Tema' })
+			.getByRole('menuitemradio', { name: 'Oscuro' })
+			.click();
+
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+		await expect(barra.getByRole('button', { name: 'Tema: Oscuro' })).toBeVisible();
+		await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+
+		await page.reload();
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+		expect(await fondoDelHero(page)).toBe('rgb(42, 24, 45)');
+
+		await page.goto('/auth/sign-in');
+		await expect(page.getByRole('button', { name: 'Tema: Oscuro' })).toBeVisible();
+	});
+
+	test('el botón principal usa el naranja de svelpy.com con texto blanco', async ({ page }) => {
+		await page.goto('/');
+		const boton = page.locator('#inicio').getByRole('button', { name: 'Crear ME gratis' });
+		await expect(boton).toHaveCSS('background-color', 'rgb(214, 58, 28)');
+		await expect(boton).toHaveCSS('color', 'rgb(255, 255, 255)');
+	});
+});

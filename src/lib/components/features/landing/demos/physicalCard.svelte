@@ -20,7 +20,7 @@
 	role="img"
 	aria-label={`Tarjeta física ME de ${nombre} con código QR que abre su perfil`}
 	class={cn(
-		'flex aspect-[85.6/54] w-[236px] flex-col justify-between rounded-2xl bg-primary-900 p-4 text-white ring-1 ring-white/15',
+		'flex aspect-[85.6/54] w-[236px] flex-col justify-between rounded-2xl bg-ink p-4 text-white ring-1 ring-white/15',
 		className
 	)}
 >
@@ -34,7 +34,7 @@
 		<p class="truncate font-display text-[15px] leading-tight font-bold tracking-[-0.01em]">
 			{nombre}
 		</p>
-		<p class="truncate text-[11px] text-primary-300">{cargo}</p>
-		<p class="mt-1 truncate font-mono text-[9.5px] text-secondary">{ME_DOMINIO}/{slug}</p>
+		<p class="truncate text-[11px] text-plum-300">{cargo}</p>
+		<p class="mt-1 truncate font-mono text-[9.5px] text-secondary-400">{ME_DOMINIO}/{slug}</p>
 	</div>
 </div>

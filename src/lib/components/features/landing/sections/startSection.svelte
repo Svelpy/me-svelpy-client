@@ -16,16 +16,16 @@
 	<div class="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-2">
 		<article
 			aria-labelledby="empezar-crear"
-			class="flex flex-col rounded-[2rem] bg-primary-50 p-6 ring-1 ring-primary-200 sm:p-10"
+			class="flex flex-col rounded-[2rem] bg-mist p-6 ring-1 ring-line sm:p-10 dark:bg-plum-950 dark:ring-plum-800"
 		>
-			<h3 id="empezar-crear" class="{titulo} text-primary-900">{EMPEZAR.crear.titulo}</h3>
-			<p class="mt-2 text-lg text-primary-600">{EMPEZAR.crear.texto}</p>
+			<h3 id="empezar-crear" class="{titulo} text-ink dark:text-white">{EMPEZAR.crear.titulo}</h3>
+			<p class="mt-2 text-lg text-body dark:text-plum-300">{EMPEZAR.crear.texto}</p>
 
 			<ol class="mt-8 mb-10 flex flex-col gap-4">
 				{#each EMPEZAR.crear.pasos as paso, i (paso)}
-					<li class="flex items-center gap-4 text-primary-900">
+					<li class="flex items-center gap-4 text-ink dark:text-white">
 						<span
-							class="grid size-9 shrink-0 place-items-center rounded-full bg-primary-900 font-display font-bold text-white"
+							class="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-display font-bold text-white dark:bg-white dark:text-plum-900"
 							aria-hidden="true"
 						>
 							{i + 1}
@@ -46,16 +46,16 @@
 
 		<article
 			aria-labelledby="empezar-solicitar"
-			class="flex flex-col rounded-[2rem] bg-primary-950 p-6 text-white sm:p-10"
+			class="flex flex-col rounded-[2rem] bg-ink p-6 text-white sm:p-10 dark:bg-plum-800 dark:ring-1 dark:ring-plum-700"
 		>
 			<h3 id="empezar-solicitar" class={titulo}>{EMPEZAR.solicitar.titulo}</h3>
-			<p class="mt-2 text-lg text-primary-300">{EMPEZAR.solicitar.texto}</p>
+			<p class="mt-2 text-lg text-plum-300">{EMPEZAR.solicitar.texto}</p>
 
 			<ul class="mt-8 mb-10 flex flex-col gap-4">
 				{#each EMPEZAR.solicitar.puntos as punto (punto)}
 					<li class="flex items-center gap-4">
 						<span
-							class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-secondary"
+							class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-secondary-400"
 							aria-hidden="true"
 						>
 							<CheckIcon class="size-4" />
