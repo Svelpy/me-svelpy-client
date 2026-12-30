@@ -134,14 +134,22 @@
 			<!-- El logo queda fijo arriba, como en el registro; solo el formulario va centrado -->
 			<div class="mx-auto my-auto w-full max-w-[22.5rem] py-4 lg:py-12">
 				<MazoTarjetas movil />
-				<h1 class="font-display text-[2rem] leading-tight font-semibold tracking-[-0.015em]">
+				<!-- En el celular, un título corto y sin bajada: el espacio queda para las tarjetas -->
+				<h1
+					class="font-display text-2xl leading-tight font-semibold tracking-[-0.015em] lg:text-[2rem]"
+				>
 					Entra a tu panel
 				</h1>
-				<p class="mt-2 text-[0.9375rem] text-light-two_d dark:text-dark-two_d">
+				<p class="mt-2 hidden text-[0.9375rem] text-light-two_d lg:block dark:text-dark-two_d">
 					Edita tu tarjeta y mira cada cambio antes de publicarlo.
 				</p>
 
-				<form bind:this={formulario} onsubmit={handleSubmit} novalidate class="mt-8 space-y-5">
+				<form
+					bind:this={formulario}
+					onsubmit={handleSubmit}
+					novalidate
+					class="mt-5 space-y-5 lg:mt-8"
+				>
 					{#if reason && !formError}
 						<!-- Cambiar la contraseña no es un problema: se informa, no se advierte -->
 						<AlertBox variant={reason === 'password' ? 'success' : 'warning'}>
