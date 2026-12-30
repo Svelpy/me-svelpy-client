@@ -113,10 +113,9 @@ test.describe('Tarjeta pública', () => {
 
 	test('muestra también la foto de presentación y el rubro', async ({ page }) => {
 		await page.goto(`/${SLUG}`);
-		await expect(page.getByRole('img', { name: `Retrato de ${NOMBRE}` })).toHaveAttribute(
-			'src',
-			TARJETA_PUBLICA.photo_usuario_url!
-		);
+		await expect(
+			page.getByRole('img', { name: `Imagen de la presentación de ${NOMBRE}` })
+		).toHaveAttribute('src', TARJETA_PUBLICA.photo_usuario_url!);
 		await expect(page.getByRole('banner').getByText(TARJETA_PUBLICA.rubro)).toBeVisible();
 	});
 

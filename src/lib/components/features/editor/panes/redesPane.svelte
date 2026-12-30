@@ -50,7 +50,7 @@
 			{ red, url, username },
 			async (validos) => {
 				await servicio.crear(validos as TarjetaSocialInput);
-				alert('success', `${RED_SOCIAL_LABEL[red]} agregada`);
+				alert('success', `Enlace de ${RED_SOCIAL_LABEL[red]} agregado`);
 			}
 		);
 		if (agregada) enlace = '';

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ejemploEtiquetaTelefono } from '#lib/config/rubros.config.ts';
 	import { CONTACTO_TIPO_LABEL } from '#lib/constants/data.ts';
 	import { MailIcon, PhoneIcon, WorldWwwIcon } from '#lib/icons/outline/index.ts';
 	import type { TarjetaContacto, TarjetaContactoInput } from '#lib/interfaces/index.ts';
@@ -27,6 +28,9 @@
 		}
 	);
 	const iconos = { phone: PhoneIcon, email: MailIcon, website: WorldWwwIcon };
+	const tiposConPrincipal = $derived(
+		editor.tarjeta.contactos.filter((contacto) => contacto.is_primary).map((c) => c.tipo)
+	);
 
 	/** El QR se guarda en cuanto se elige (o se quita) */
 	async function guardarQr(url: string | null) {
@@ -81,7 +85,13 @@
 				id: string;
 				guardar: (datos: TarjetaContactoInput) => Promise<void>;
 			})}
-				<ContactoForm {inicial} {id} {guardar} />
+				<ContactoForm
+					{inicial}
+					{id}
+					{guardar}
+					{tiposConPrincipal}
+					ejemploTelefono={ejemploEtiquetaTelefono(editor.tarjeta.rubro)}
+				/>
 			{/snippet}
 		</PanelLista>
 	</div>

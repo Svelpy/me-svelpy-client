@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ejemploNombreUbicacion, lugarDeRubro } from '#lib/config/rubros.config.ts';
 	import { MapPinIcon } from '#lib/icons/outline/index.ts';
 	import type { TarjetaUbicacion, TarjetaUbicacionInput } from '#lib/interfaces/index.ts';
 	import { resumenSemanal } from '#lib/utils/horarios.ts';
@@ -37,7 +38,7 @@
 			femenino
 			vacio={{
 				titulo: 'Sin ubicaciones',
-				descripcion: 'Agrega tu consultorio, oficina o local con sus horarios.',
+				descripcion: `Agrega tu ${lugarDeRubro(editor.tarjeta.rubro)} o donde atiendas, con sus horarios.`,
 				icono: MapPinIcon
 			}}
 		>
@@ -56,7 +57,12 @@
 				id: string;
 				guardar: (datos: TarjetaUbicacionInput) => Promise<void>;
 			})}
-				<UbicacionForm {inicial} {id} {guardar} />
+				<UbicacionForm
+					{inicial}
+					{id}
+					{guardar}
+					ejemploNombre={ejemploNombreUbicacion(editor.tarjeta.rubro)}
+				/>
 			{/snippet}
 		</PanelLista>
 	</div>

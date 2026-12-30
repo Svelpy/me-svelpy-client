@@ -14,16 +14,28 @@
 		id: string;
 		inicial: TarjetaContacto | null;
 		guardar: (datos: TarjetaContactoInput) => Promise<void>;
+		/** Tipos que ya tienen un contacto principal: el primero de cada tipo nace principal */
+		tiposConPrincipal?: ContactoTipo[];
+		/** Ejemplo de la etiqueta de un teléfono, según el rubro: "Celular, Salón…" */
+		ejemploTelefono?: string;
 	}
 
-	let { id, inicial, guardar }: Props = $props();
+	let {
+		id,
+		inicial,
+		guardar,
+		tiposConPrincipal = [],
+		ejemploTelefono = 'Celular, Oficina…'
+	}: Props = $props();
 
 	const base = untrack(() => inicial);
 	let tipo = $state<ContactoTipo>(base?.tipo ?? 'phone');
 	let valor = $state(base?.valor ?? '');
 	let etiqueta = $state(base?.etiqueta ?? '');
 	let isWpp = $state(base?.is_wpp ?? true);
-	let isPrimary = $state(base?.is_primary ?? false);
+	/** Lo que eligió la persona; mientras no lo toque, un contacto nuevo es principal si es el primero de su tipo */
+	let principalElegido = $state<boolean | null>(base ? base.is_primary : null);
+	const isPrimary = $derived(principalElegido ?? !tiposConPrincipal.includes(tipo));
 	const estado = new EstadoFormulario();
 
 	const campo = $derived(
@@ -86,7 +98,7 @@
 	<Input
 		label="Etiqueta"
 		placeholder={tipo === 'phone'
-			? 'Celular, Consultorio…'
+			? ejemploTelefono
 			: tipo === 'email'
 				? 'Citas, Facturación…'
 				: 'Portafolio, Tienda…'}
@@ -105,6 +117,6 @@
 	<Switch
 		label="Es el principal"
 		descripcion="Va primero en el contacto que se guarda, en los accesos rápidos y en el botón flotante."
-		bind:checked={isPrimary}
+		bind:checked={() => isPrimary, (marcado) => (principalElegido = marcado)}
 	/>
 </form>
